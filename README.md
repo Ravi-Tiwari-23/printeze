@@ -1,0 +1,137 @@
+# Printeze Shop
+
+Standalone custom-printing storefront built with Next.js, React, TypeScript, Tailwind CSS, FastAPI, SQLAlchemy, Alembic, and PostgreSQL for production. This repository is independent of the existing `printeze.in` Django application.
+
+## Windows local setup
+
+1. Clone or open this repository in VS Code.
+2. Ensure Python 3.12 and Node.js are installed.
+3. Open a PowerShell terminal in the project root and run:
+
+   ```powershell
+   .\start-dev.ps1
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000).
+
+The first run creates safe local environment files, installs missing dependencies, creates the SQLite database, applies Alembic migrations, seeds the demo commerce catalogue, and starts both applications. Later runs use the same command and skip dependency installation when lock files have not changed.
+
+Press `Ctrl+C` in the startup terminal to stop both servers. From another terminal, you can also run:
+
+```powershell
+.\stop-dev.ps1
+```
+
+Local URLs:
+
+- Storefront: [http://localhost:3000](http://localhost:3000)
+- API: [http://localhost:8000](http://localhost:8000)
+- API documentation: [http://localhost:8000/docs](http://localhost:8000/docs)
+- Health check: [http://localhost:8000/health](http://localhost:8000/health)
+
+If PowerShell blocks local scripts, run this once in the current terminal and then retry:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+## What the launcher manages
+
+`start-dev.ps1` uses `backend\.venv\Scripts\python.exe` directly, so manual virtual-environment activation is unnecessary. It:
+
+- verifies Python, Node.js, and npm;
+- creates `backend\.venv` if it does not exist;
+- creates `.env` and `frontend\.env.local` from their templates when missing;
+- installs backend/frontend dependencies only when the requirements or package lock changes;
+- creates `backend\data\printeze_shop.db` and `backend\local_uploads`;
+- applies Alembic migrations and runs the idempotent demo seed;
+- starts FastAPI and Next.js, waits for both health checks, and prints their URLs;
+- records only its own process IDs and stops those processes when the script ends.
+
+If port `3000` or `8000` is already occupied by an unrelated process, startup stops with a clear message rather than killing it.
+
+## Local and production services
+
+Local development uses SQLite at `backend\data\printeze_shop.db` and local files at `backend\local_uploads`. Neither directory’s generated contents are committed.
+
+Production remains PostgreSQL-compatible. Set `DATABASE_URL` to the AWS RDS PostgreSQL connection string and set `APP_ENV=production`. The SQLAlchemy engine selects SQLite-specific connection options only for SQLite URLs; PostgreSQL continues to use the normal pooled driver configuration.
+
+Storage selection is environment-aware:
+
+- development defaults to `STORAGE_BACKEND=local`;
+- production defaults to `s3` when `STORAGE_BACKEND` is omitted;
+- S3 and Razorpay values are optional during local startup and can be supplied later.
+
+No AWS, Cloudflare, S3, or Razorpay credentials are required to run the current local feature set.
+
+## Storefront and custom design workflows
+
+The seed script upserts by slug, so repeated starts do not duplicate records. The current catalogue contains 27 configurable products across mugs, apparel, caps, ID cards, magazines, flyers, brochures, gifts, and bulk solutions.
+
+The storefront supports three journeys throughout the site:
+
+- personal and single-product purchases;
+- personalised gifting with messages, packaging and recipient details;
+- bulk and institutional ordering with tier pricing and multi-product quotes.
+
+Product pages offer text, photo, logo, final-artwork upload, and **Design It For Me** modes according to each product’s backend configuration. Browser previews use React state without an API request for each keystroke. Original uploads, browser previews, production artwork, and approved proofs remain separate.
+
+Design requests support idea-only submissions, optional references, status tracking, immutable proof versions, customer feedback, and explicit customer approval before production. The local Shop Admin workspace is available at [http://localhost:3000/shop-admin/design-requests](http://localhost:3000/shop-admin/design-requests); its development key is `local-development-admin` and must be replaced in a deployed environment.
+
+Useful routes include:
+
+- `/personalised-gifts`, `/personalised-mugs`, `/custom-t-shirts`, `/custom-caps`;
+- `/id-card-printing`, `/magazine-printing`, `/pamphlet-printing`;
+- `/bulk`, `/bulk/schools-colleges`, `/bulk/corporate`, `/bulk/events`;
+- `/quotes/new` for the six-step, multi-product quote builder.
+
+## Useful VS Code commands
+
+The repository includes recommended extensions, workspace settings, tasks, and debug configurations under `.vscode`.
+
+- **Terminal → Run Task → Development: Start all** runs the same one-command launcher.
+- **Terminal → Run Task → Development: Stop all** stops launcher-owned processes.
+- **Terminal → Run Task → Workspace: Validate** runs Ruff, pytest, frontend tests, ESLint, and the production frontend build.
+- **Run and Debug → FastAPI: Debug API** and **Next.js: Debug in Chrome** remain available for focused debugging after the first launcher run has prepared the environment.
+
+## Environment files
+
+The launcher creates these ignored local files when missing, then ensures their database, storage, and local URL values are suitable for development:
+
+- `.env` for FastAPI, SQLAlchemy, local storage, and optional service settings;
+- `frontend\.env.local` for `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_SITE_URL`.
+
+Templates are committed as `.env.example` and `frontend\.env.example`. Never commit local environment files or real credentials.
+
+Key production overrides:
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL/RDS SQLAlchemy URL |
+| `APP_ENV=production` | Disables development API documentation |
+| `SECRET_KEY` | Strong production-only application secret |
+| `FRONTEND_ORIGIN` | Exact allowed storefront origin |
+| `STORAGE_BACKEND=s3` | Selects production file storage |
+| `AWS_REGION`, `S3_PUBLIC_BUCKET`, `S3_PRIVATE_BUCKET` | AWS storage settings |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Future payment integration settings |
+| `ADMIN_API_KEY` | Protects Shop Admin configuration and proof upload endpoints |
+
+## Checks
+
+Manual validation commands, when needed:
+
+```powershell
+& .\backend\.venv\Scripts\ruff.exe check backend\app backend\migrations backend\seed.py backend\tests
+& .\backend\.venv\Scripts\python.exe -m pytest -q backend\tests
+npm run lint --prefix frontend
+npm test --prefix frontend
+npm run build --prefix frontend
+```
+
+GitHub Actions runs equivalent backend and frontend checks on pull requests and pushes to `main` or `develop`.
+
+## Current scope
+
+The working foundation includes premium product merchandising, catalogue search and collections, client-side live previews, secure local artwork uploads, design requests and proof history, gift-aware cart records, a staged checkout interface, backend-calculated tier pricing, multi-product bulk inquiries, Shop Admin APIs, SEO routes, migration/seed automation, and responsive layouts.
+
+Customer authentication, live Razorpay charging, final order fulfilment, full role-based admin authentication, production S3 implementation, and AWS/Cloudflare provisioning are still future work. Do not accept live payments with this version.
