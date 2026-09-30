@@ -76,7 +76,9 @@ The storefront supports three journeys throughout the site:
 
 Product pages offer text, photo, logo, final-artwork upload, and **Design It For Me** modes according to each product’s backend configuration. Browser previews use React state without an API request for each keystroke. Original uploads, browser previews, production artwork, and approved proofs remain separate.
 
-Design requests support idea-only submissions, optional references, status tracking, immutable proof versions, customer feedback, and explicit customer approval before production. The local Shop Admin workspace is available at [http://localhost:3000/shop-admin/design-requests](http://localhost:3000/shop-admin/design-requests); its development key is `local-development-admin` and must be replaced in a deployed environment.
+Design requests support idea-only submissions, optional references, status tracking, immutable proof versions, customer feedback, and explicit customer approval before production. The complete local Shop Admin workspace is available at [http://localhost:3000/admin](http://localhost:3000/admin). Proof management remains available at [http://localhost:3000/shop-admin/design-requests](http://localhost:3000/shop-admin/design-requests). The development key is `local-development-admin` and must be replaced in a deployed environment.
+
+The admin workspace manages products, categories, product photographs, variants, stock, print areas, customisation modes, bulk tiers, orders, design requests, and bulk requests. Storefront carts and orders are database-backed. The backend recalculates authoritative prices for every cart read, update, and order creation.
 
 Useful routes include:
 
@@ -134,4 +136,4 @@ GitHub Actions runs equivalent backend and frontend checks on pull requests and 
 
 The working foundation includes premium product merchandising, catalogue search and collections, client-side live previews, secure local artwork uploads, design requests and proof history, gift-aware cart records, a staged checkout interface, backend-calculated tier pricing, multi-product bulk inquiries, Shop Admin APIs, SEO routes, migration/seed automation, and responsive layouts.
 
-Customer authentication, live Razorpay charging, final order fulfilment, full role-based admin authentication, production S3 implementation, and AWS/Cloudflare provisioning are still future work. Do not accept live payments with this version.
+Customer authentication, live Razorpay charging, final order fulfilment, role-based admin sessions, and AWS/Cloudflare provisioning are still future work. S3 product and private customer-artwork storage are implemented when the existing bucket variables are supplied. Do not accept live payments with this version.

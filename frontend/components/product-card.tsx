@@ -1,0 +1,13 @@
+"use client";
+import Link from "next/link";
+import {Heart,ArrowUpRight} from "lucide-react";
+import {useEffect,useState} from "react";
+import {ProductImage} from "@/components/product-image";
+import type {Product} from "@/lib/types";
+export function ProductCard({product}:{product:Product;index?:number}) {
+ const [saved,setSaved]=useState(false);
+ useEffect(()=>{try{setSaved((JSON.parse(localStorage.getItem("printeze-favourites")??"[]") as string[]).includes(product.id));}catch{}},[product.id]);
+ function favourite(){let ids:string[]=[];try{ids=JSON.parse(localStorage.getItem("printeze-favourites")??"[]");}catch{} localStorage.setItem("printeze-favourites",JSON.stringify(saved?ids.filter(id=>id!==product.id):[...ids,product.id]));setSaved(!saved);}
+ const colours=[...new Set(product.variants?.filter(v=>v.active).map(v=>v.colour).filter(Boolean))];
+ return <article className="product-card premium-product-card"><Link className="product-art product-photo" href={`/shop/${product.slug}`}><ProductImage src={product.media[0]?.url} alt={product.media[0]?.alt??product.name} crop={product.media[0]?.crop} sizes="(max-width:650px) 50vw, 280px"/>{product.media[1]&&<span className="secondary-photo"><ProductImage src={product.media[1].url} alt={product.media[1].alt} crop={product.media[1].crop}/></span>}{product.customizable&&<span className="product-flag">Personalise</span>}{product.bulk_available&&<span className="bulk-flag">Bulk available</span>}</Link><button className="wish-button" aria-pressed={saved} aria-label={`Save ${product.name}`} onClick={favourite}><Heart size={17} fill={saved?"currentColor":"none"}/></button><div className="product-copy"><Link href={`/shop/${product.slug}`}><h3>{product.name}</h3></Link><p>{product.short_description||product.description}</p>{colours.length>0&&<div className="real-swatches">{colours.slice(0,5).map(c=><span key={c} title={c} aria-label={c} style={{backgroundColor:c.toLowerCase()}}/>)}<small>{colours.length} colours</small></div>}<div className="product-bottom"><div className="price"><small>From </small>₹{Number(product.starting_price).toLocaleString("en-IN")}{product.compare_at_price&&Number(product.compare_at_price)>Number(product.starting_price)?<del>₹{Number(product.compare_at_price)}</del>:null}</div><Link className="round-arrow" aria-label={`Customise ${product.name}`} href={`/shop/${product.slug}`}><ArrowUpRight size={17}/></Link></div>{(product.minimum_quantity??1)>1&&<small>Minimum {product.minimum_quantity} units</small>}<Link className="quick-button" href={`/shop/${product.slug}`}>{product.customizable?"Customise":"View product"}</Link></div></article>;
+}

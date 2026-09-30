@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { Instagram, Facebook } from "lucide-react";
+
+export function SiteFooter() {
+  return <footer className="footer"><div className="wrap"><div className="footer-grid"><div><Link className="brand" href="/" style={{color:"white"}}>printeze<span>.</span></Link><p>Small details, big meaning. We make custom printing feel personal, simple and special.</p><div style={{display:"flex",gap:13,color:"#d5e6db"}}><Instagram size={17}/><Facebook size={17}/></div></div><div><h4>Explore</h4><Link href="/#shop">Shop all</Link><Link href="/#personalize">Personalized gifts</Link><Link href="/#bulk">Bulk orders</Link><Link href="/shop">New arrivals</Link></div><div><h4>Help</h4><Link href="/support">Contact us</Link><Link href="/orders">Track your order</Link><Link href="/support">FAQs</Link><Link href="/shipping">Shipping & returns</Link></div><div><h4>For teams</h4><Link href="/#bulk">Request a quote</Link><Link href="/#bulk">Schools & colleges</Link><Link href="/#bulk">Business printing</Link><Link href="/#bulk">Event merchandise</Link></div></div><div className="footer-bottom"><span>© 2026 Printeze Shop. Made with care in India.</span><span>Privacy&nbsp;&nbsp;&nbsp; Terms&nbsp;&nbsp;&nbsp; Instagram</span></div></div></footer>;
+}

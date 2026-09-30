@@ -1,0 +1,55 @@
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.catalog.admin import router as admin_router
+from app.catalog.cart import router as cart_router
+from app.catalog.commerce import router as commerce_router
+from app.catalog.designs import router as designs_router
+from app.catalog.media import router as media_router
+from app.catalog.product_admin import router as product_admin_router
+from app.catalog.quotes import router as quotes_router
+from app.catalog.router import router as catalog_router
+from app.core.config import settings
+
+app = FastAPI(
+    title="Printeze Shop API",
+    version="0.1.0",
+    docs_url="/docs" if settings.app_env != "production" else None,
+    redoc_url=None,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.frontend_origin],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "X-CSRF-Token", "X-Admin-Key", "X-Cart-Token"],
+)
+app.include_router(catalog_router, prefix="/api/v1")
+app.include_router(quotes_router, prefix="/api/v1")
+app.include_router(commerce_router, prefix="/api/v1")
+app.include_router(designs_router, prefix="/api/v1")
+app.include_router(admin_router, prefix="/api/v1")
+app.include_router(product_admin_router, prefix="/api/v1")
+app.include_router(cart_router, prefix="/api/v1")
+app.include_router(media_router, prefix="/api/v1")
+
+
+@app.exception_handler(HTTPException)
+async def http_error_handler(_request: Request, exc: HTTPException) -> JSONResponse:
+    if isinstance(exc.detail, dict) and "code" in exc.detail and "message" in exc.detail:
+        error = exc.detail
+    else:
+        error = {"code": "REQUEST_FAILED", "message": str(exc.detail)}
+    return JSONResponse(status_code=exc.status_code, content={"error": error}, headers=exc.headers)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(_request: Request, _exc: RequestValidationError) -> JSONResponse:
+    return JSONResponse(status_code=422, content={"error": {"code": "VALIDATION_ERROR", "message": "Please check the submitted values."}})
+
+
+@app.get("/health", tags=["health"])
+def health() -> dict[str, str]:
+    return {"status": "ok"}

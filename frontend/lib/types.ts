@@ -1,0 +1,56 @@
+export type Product = {
+  id: string;
+  category_id?: string;
+  category_slug?: string;
+  sku?: string;
+  short_description?: string;
+  compare_at_price?: number | null;
+  status?: string;
+  active?: boolean;
+  gift_suitable?: boolean;
+  business_suitable?: boolean;
+  allow_single_order?: boolean;
+  track_inventory?: boolean;
+  minimum_quantity?: number;
+  specifications?: Record<string,string>;
+  updated_at?: string;
+  variants?: Variant[];
+  print_areas?: PrintArea[];
+  slug: string;
+  name: string;
+  description: string;
+  starting_price: number;
+  category_name: string;
+  customizable: boolean;
+  bulk_available: boolean;
+  featured: boolean;
+  preview_kind: "mug" | "shirt" | "cap" | "id-card" | "magazine" | "flyer";
+  options: { name: string; values: string[] }[];
+  media: { id?: string; url: string; alt: string; role: string; crop?: ImageCrop; sort_order?: number; is_primary?: boolean; variant_id?: string | null }[];
+  tags: string[];
+  collections: string[];
+  customization_config: {
+    fonts?: string[];
+    max_text_length?: number;
+    modes?: CustomizationMode[];
+    positions?: string[];
+    design_service_fee?: number;
+    max_upload_mb?: number;
+    allowed_file_types?: string[];
+    proof_approval_required?: boolean;
+  };
+  price_tiers: PriceTier[];
+  gift_options: { enabled?: boolean; packaging?: string[]; scheduled_delivery?: boolean };
+  quote_threshold: number;
+};
+
+export type CustomizationMode = "TEXT" | "PHOTO" | "LOGO" | "ARTWORK_UPLOAD" | "DESIGN_SERVICE";
+export type PriceTier = { min_quantity: number; max_quantity: number | null; unit_price: number; label: string };
+export type Collection = { slug: string; name: string; kind: string; description: string; image_url: string | null; product_slugs: string[] };
+export type BulkSolution = { slug: string; name: string; description: string; audience: string; items: { name: string; quantity: number }[] };
+export type PriceEstimate = { product_slug: string; quantity: number; unit_price: number | null; total: number | null; regular_total: number; savings: number; requires_quote: boolean; tier_label: string };
+
+export type Variant = {id?:string;sku:string;colour:string;size:string;material:string;price_adjustment:number;stock_quantity:number;active:boolean};
+export type PrintArea = {id?:string;name:string;code:string;description:string;position:{left:number;top:number;width:number;height:number};active:boolean};
+export type Category = {id:string;name:string;slug:string;description:string;parent_id:string|null;image_url:string|null;sort_order:number;active:boolean};
+export type ImageCrop = {x:number;y:number;width:number;height:number};
