@@ -1,0 +1,80 @@
+name: Shop production deployment
+on:
+  push:
+    branches: [prod]
+permissions:
+  contents: read
+concurrency:
+  group: shop-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SITE_URL: http://3.25.27.130
+      NEXT_PUBLIC_API_URL: http://3.25.27.130/api/v1
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Check backend
+        working-directory: backend
+        run: |
+          pip install -r requirements-dev.txt
+          python -m compileall -q app migrations seed.py
+          ruff check app migrations seed.py tests
+          python -m pytest -q
+      - name: Check and build frontend on runner
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+      - name: Package runtime files
+        run: |
+          mkdir -p dist/frontend/.next dist/backend dist/deploy
+          cp -a frontend/.next/standalone/. dist/frontend/
+          cp -a frontend/.next/static dist/frontend/.next/static
+          if [ -d frontend/public ]; then cp -a frontend/public dist/frontend/public; fi
+          test -f dist/frontend/server.js
+          cp -a backend/app backend/migrations backend/alembic.ini backend/requirements.txt backend/seed.py dist/backend/
+          cp deploy/deploy.sh dist/deploy/
+          tar -czf "$RUNNER_TEMP/shop-${GITHUB_SHA}.tar.gz" -C dist .
+      - name: Deploy prebuilt application over SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_SECRET_KEY: ${{ secrets.SSH_SECRET_KEY }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          APP_DIR: ${{ secrets.APP_DIR }}
+        run: |
+          set -euo pipefail
+          for name in SSH_HOST SSH_SECRET_KEY SSH_USER SSH_PORT APP_DIR; do
+            test -n "${!name}" || { echo "Missing secret: $name" >&2; exit 1; }
+          done
+          [[ "$SSH_PORT" =~ ^[0-9]+$ ]]
+          [[ "$SSH_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          [[ "$SSH_USER" =~ ^[a-zA-Z0-9_-]+$ ]]
+          [[ "$APP_DIR" =~ ^/[a-zA-Z0-9/_-]+$ && "$APP_DIR" != / ]]
+          install -m 700 -d "$RUNNER_TEMP/shop-ssh"
+          printf '%s\n' "$SSH_SECRET_KEY" | tr -d '\r' > "$RUNNER_TEMP/shop-ssh/key"
+          chmod 600 "$RUNNER_TEMP/shop-ssh/key"
+          trap 'rm -f "$RUNNER_TEMP/shop-ssh/key"' EXIT
+          # Pin the public host key collected during server setup; never disable verification.
+          awk -v host="$SSH_HOST" -v port="$SSH_PORT" '{ $1=(port == "22" ? host : "[" host "]:" port); print }' deploy/known_hosts > "$RUNNER_TEMP/shop-ssh/known_hosts"
+          opts=(-i "$RUNNER_TEMP/shop-ssh/key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$RUNNER_TEMP/shop-ssh/known_hosts" -o ConnectTimeout=15)
+          archive="shop-${GITHUB_SHA}.tar.gz"
+          scp "${opts[@]}" -P "$SSH_PORT" "$RUNNER_TEMP/$archive" "$SSH_USER@$SSH_HOST:/tmp/$archive"
+          printf -v remote 'bash -s -- %q %q %q' "$APP_DIR" "${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "/tmp/$archive"
+          ssh "${opts[@]}" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "$remote" < deploy/deploy.sh

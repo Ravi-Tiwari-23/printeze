@@ -130,7 +130,7 @@ npm test --prefix frontend
 npm run build --prefix frontend
 ```
 
-GitHub Actions runs equivalent backend and frontend checks on pull requests and pushes to `main` or `develop`.
+GitHub Actions runs equivalent backend and frontend checks on pull requests targeting `main` and pushes to `main`. Pushes to `prod` run checks, build the frontend on the GitHub runner, and deploy the prebuilt runtime over SSH. See [production deployment setup](deploy/README.md) for secrets and systemd services.
 
 ## Current scope
 
