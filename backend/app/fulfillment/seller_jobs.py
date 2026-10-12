@@ -4,6 +4,7 @@ from sqlalchemy import String, cast, or_, select
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import require_active_seller, require_csrf
+from app.core.config import settings
 from app.core.database import get_db
 from app.customization.uploads import private_response
 from app.fulfillment.confirmation import TRANSITIONS, transition_job
@@ -16,6 +17,7 @@ from app.models import (
     ProductionAsset,
     User,
 )
+from app.notifications.outbox import enqueue_email
 
 router = APIRouter(prefix="/seller/print-jobs", tags=["seller-print-jobs"])
 
@@ -139,5 +141,14 @@ def report_seller_job_problem(job_id: str, payload: ProblemRequest,
                    subject_type="PRINT_JOB", subject_id=job.id,
                    details={"note": payload.note, "status": job.status}),
     ])
+    enqueue_email(
+        db, "admin_fulfilment_issue", settings.admin_notification_email,
+        {"name": "Printeze admin", "order_id": job.order_id,
+         "product": (job.product_snapshot or {}).get("name", "Custom print product"),
+         "quantity": job.quantity, "variant": "", "customization": payload.note,
+         "total": "", "delivery": "Redacted",
+         "action_url": f"{settings.frontend_origin.rstrip('/')}/admin"},
+        f"print-job-problem:{job.id}:{event.id}:admin",
+    )
     db.commit()
     return {"reported": True, "event_id": event.id}

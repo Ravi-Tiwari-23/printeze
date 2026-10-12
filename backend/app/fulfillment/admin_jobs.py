@@ -4,6 +4,7 @@ from sqlalchemy import String, cast, select
 from sqlalchemy.orm import Session
 
 from app.catalog.admin import require_admin
+from app.core.config import settings
 from app.core.database import get_db
 from app.customization.uploads import private_response
 from app.fulfillment.confirmation import TRANSITIONS
@@ -17,7 +18,9 @@ from app.models import (
     Product,
     ProductionAsset,
     SellerProfile,
+    User,
 )
+from app.notifications.outbox import enqueue_email
 
 router = APIRouter(
     prefix="/admin/print-jobs",
@@ -133,5 +136,17 @@ def escalate_admin_job(job_id: str, payload: EscalationRequest, db: Session = De
                    subject_type="PRINT_JOB", subject_id=job.id,
                    details={"severity": payload.severity, "note": payload.note}),
     ])
+    seller = db.get(User, job.seller_id) if job.seller_id else None
+    if seller:
+        enqueue_email(
+            db, "seller_escalation", seller.email,
+            {"name": seller.seller_profile.shop_name if seller.seller_profile else "Print partner",
+             "order_id": job.order_id,
+             "product": (job.product_snapshot or {}).get("name", "Custom print product"),
+             "quantity": job.quantity, "variant": "", "customization": payload.note,
+             "total": "", "delivery": "Redacted",
+             "action_url": f"{settings.frontend_origin.rstrip('/')}/seller/print-jobs/{job.id}"},
+            f"print-job-escalation:{job.id}:{event.id}:seller",
+        )
     db.commit()
     return {"escalated": True, "event_id": event.id}

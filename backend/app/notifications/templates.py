@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from html import escape
 
+from app.notifications.order_templates import ORDER_TEMPLATES
+
 
 @dataclass(frozen=True)
 class RenderedEmail:
@@ -50,5 +52,33 @@ def render_email(template: str, payload: dict) -> RenderedEmail:
             "Reset your Printeze Shop password",
             f"<p>Dear {name},</p><p>Use this time-limited link to reset your password.</p><p><a href='{url}'>Reset password</a></p>",
             f"Dear {name},\n\nReset your password using this time-limited link:\n{payload['reset_url']}",
+        )
+    if template in ORDER_TEMPLATES:
+        definition = ORDER_TEMPLATES[template]
+        action_url = escape(str(payload.get("action_url", "")), quote=True)
+        fields = {key: escape(str(payload.get(key, ""))) for key in (
+            "order_id", "product", "quantity", "variant", "customization", "total", "delivery"
+        )}
+        details = "<p>" + "<br>".join(
+            f"<strong>{label}:</strong> {fields[key]}" for key, label in (
+                ("order_id", "Order ID"), ("product", "Product"), ("quantity", "Quantity"),
+                ("variant", "Variant"), ("customization", "Customization"),
+                ("total", "Total"), ("delivery", "Delivery"),
+            )
+        ) + "</p>"
+        button = f"<p><a href='{action_url}'>View secure order details</a></p>" if action_url else ""
+        text_details = "\n".join(
+            f"{label}: {payload.get(key, '')}" for key, label in (
+                ("order_id", "Order ID"), ("product", "Product"), ("quantity", "Quantity"),
+                ("variant", "Variant"), ("customization", "Customization"),
+                ("total", "Total"), ("delivery", "Delivery"),
+            )
+        )
+        return _wrap(
+            definition.subject,
+            f"<p>Dear {name},</p><h2>{escape(definition.heading)}</h2>"
+            f"<p>{escape(definition.message)}</p>{details}{button}",
+            f"Dear {name},\n\n{definition.heading}\n{definition.message}\n\n{text_details}"
+            f"\n\nView secure order details: {payload.get('action_url', '')}",
         )
     raise ValueError(f"Unknown email template: {template}")

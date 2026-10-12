@@ -1,4 +1,6 @@
+import argparse
 import smtplib
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from email.message import EmailMessage
@@ -81,3 +83,22 @@ def encrypt_sent_payload_marker(delivery: EmailDelivery) -> str:
     from app.notifications.crypto import encrypt_payload
 
     return encrypt_payload({"delivered_template": delivery.template})
+
+
+def main() -> None:
+    from app.core.database import SessionLocal
+
+    parser = argparse.ArgumentParser(description="Deliver queued Printeze transactional emails.")
+    parser.add_argument("--once", action="store_true", help="Process one batch and exit.")
+    parser.add_argument("--interval", type=int, default=15, help="Seconds between batches.")
+    args = parser.parse_args()
+    while True:
+        summary = deliver_due_email_ids(SessionLocal)
+        print(f"attempted={summary.attempted} sent={summary.sent} failed={summary.failed}")
+        if args.once:
+            return
+        time.sleep(max(2, args.interval))
+
+
+if __name__ == "__main__":
+    main()

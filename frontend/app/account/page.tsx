@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NotificationCenter } from "@/components/notification-center";
 
 export default function AccountPage() {
   return (
@@ -7,7 +8,8 @@ export default function AccountPage() {
         <span className="kicker">Your Printeze account</span>
         <h1>Choose how you use Printeze.</h1>
         <p className="account-route-lead">Customers manage orders and designs. Sellers manage products and print work through a separate, protected portal.</p>
-        <div className="account-choice-grid">
+      <NotificationCenter />
+      <div className="account-choice-grid">
           <section className="account-choice">
             <h2>Customer account</h2>
             <p>Save custom designs, manage delivery details, track orders and keep your wishlist together.</p>

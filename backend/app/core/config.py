@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     smtp_from_email: str = "no-reply@printeze.shop"
     smtp_from_name: str = "Printeze Shop"
     smtp_use_tls: bool = True
+    admin_notification_email: str = "admin@printeze.shop"
 
     model_config = SettingsConfigDict(env_file=PROJECT_ROOT / ".env", extra="ignore")
 

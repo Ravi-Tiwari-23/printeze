@@ -119,6 +119,18 @@ Key production overrides:
 | `AWS_REGION`, `S3_PUBLIC_BUCKET`, `S3_PRIVATE_BUCKET` | AWS storage settings |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Future payment integration settings |
 | `ADMIN_API_KEY` | Protects Shop Admin configuration and proof upload endpoints |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Transactional email delivery |
+| `ADMIN_NOTIFICATION_EMAIL` | Recipient for marketplace order and fulfilment alerts |
+
+Run the retry-safe transactional email worker beside the API:
+
+```powershell
+Push-Location backend
+& .\.venv\Scripts\python.exe -m app.notifications.worker
+Pop-Location
+```
+
+Use `--once` for a single queue-processing pass in a scheduled job or deployment check.
 
 ## Checks
 
