@@ -172,6 +172,8 @@ GitHub Actions runs equivalent backend and frontend checks on pull requests targ
 
 ## Current scope
 
-The working foundation includes premium product merchandising, catalogue search and collections, client-side live previews, secure local artwork uploads, design requests and proof history, gift-aware cart records, a staged checkout interface, backend-calculated tier pricing, multi-product bulk inquiries, Shop Admin APIs, SEO routes, migration/seed automation, and responsive layouts.
+The application now includes separate verified customer and seller identities, seller approval/category/listing workflows, relational variants and mockups, physical print areas, a multi-view editor with saved designs, authoritative tier/promotion pricing, secure checkout snapshots, idempotent payment confirmation, seller-owned print jobs and production exports, seller/admin fulfilment dashboards, transactional email/in-app notifications, realistic development sellers/products, and responsive marketplace interfaces.
 
-Customer authentication, live Razorpay charging, final order fulfilment, role-based admin sessions, and AWS/Cloudflare provisioning are still future work. S3 product and private customer-artwork storage are implemented when the existing bucket variables are supplied. Do not accept live payments with this version.
+Local payment confirmation remains a development simulator. Live acceptance requires Razorpay credentials plus a signature-verified production webhook. SMTP, S3, PostgreSQL/RDS, DNS/Cloudflare, monitoring and backups require external production credentials and infrastructure. Shop Admin still uses `ADMIN_API_KEY`; replace it in production and consider an identity-backed admin role before broad staff access.
+
+Private customer artwork is never emailed or exposed as a public URL. Ordered assets remain attached to order/fulfilment records; operators should schedule deletion of abandoned draft artwork after their chosen retention window (30 days is recommended). See [current architecture](docs/current-architecture.md) for routes, retention and operational boundaries.
