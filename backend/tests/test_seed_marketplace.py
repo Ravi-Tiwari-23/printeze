@@ -15,7 +15,7 @@ from app.models import (
 def test_development_seed_is_idempotent_and_builds_realistic_marketplace(monkeypatch) -> None:
     engine = create_engine("sqlite://")
     Base.metadata.create_all(engine)
-    sessions = sessionmaker(bind=engine, expire_on_commit=False)
+    sessions = sessionmaker(bind=engine, expire_on_commit=False, autoflush=False)
     monkeypatch.setattr(marketplace_seed, "SessionLocal", sessions)
     monkeypatch.setattr(marketplace_seed.settings, "app_env", "development")
 

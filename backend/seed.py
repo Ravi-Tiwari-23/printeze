@@ -289,6 +289,7 @@ def seed() -> None:
                     ProductMockup(view="Back", colour=record.variants[0].colour,
                                    image_url=record.media[min(1, len(record.media) - 1)]["url"], sort_order=1),
                 ]
+        db.flush()
         for seller in sellers:
             seller_products = list(db.scalars(select(Product).where(Product.seller_id == seller.id)))
             for category_id in {item.category_id for item in seller_products}:

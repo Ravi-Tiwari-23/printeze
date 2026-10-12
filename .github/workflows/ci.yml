@@ -42,3 +42,11 @@ jobs:
       - run: python -m compileall -q app migrations seed.py
       - run: ruff check app migrations seed.py tests
       - run: python -m pytest -q
+      - name: Verify migrations and idempotent development seed
+        env:
+          DATABASE_URL: sqlite:///ci-marketplace.db
+          APP_ENV: development
+        run: |
+          python -m alembic upgrade head
+          python seed.py
+          python seed.py
