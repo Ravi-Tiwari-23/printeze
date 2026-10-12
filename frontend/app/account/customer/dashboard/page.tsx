@@ -1,6 +1,5 @@
-import Link from "next/link";
-import { RouteShell } from "@/components/account/route-shell";
+import { CustomerAuth } from "@/components/account/customer-auth";
 
 export default function CustomerDashboardPage() {
-  return <RouteShell eyebrow="Customer account" title="Your customer dashboard" description="Access profile details, saved addresses, orders, custom designs, wishlist and tracking."><nav className="dashboard-link-grid" aria-label="Customer dashboard"><Link href="/orders">My orders and tracking</Link><Link href="/shop">My custom designs</Link><Link href="/wishlist">Wishlist</Link><Link href="/account">Account settings</Link></nav></RouteShell>;
+  return <main className="account-route section"><div className="wrap"><CustomerAuth mode="dashboard"/></div></main>;
 }

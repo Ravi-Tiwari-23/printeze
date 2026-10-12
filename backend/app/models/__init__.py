@@ -1,30 +1,45 @@
 from app.models.catalog import (
     BulkInquiry,
     BulkInquiryItem,
+    BulkPriceTier,
     BulkSolution,
+    Cart,
+    CartItem,
     Category,
     DesignMessage,
     DesignRequest,
     DesignRequestAttachment,
     DesignVersion,
-    Product,
-    ProductCollection,
-)
-
-__all__ = [
-    "BulkInquiry", "BulkInquiryItem", "BulkPriceTier", "BulkSolution", "Cart", "CartItem",
-    "Category", "DesignMessage", "DesignRequest", "DesignRequestAttachment", "DesignVersion",
-    "Order", "OrderItem", "PrintArea", "Product", "ProductCollection", "ProductImage",
-    "ProductVariant",
-]
-
-from app.models.catalog import (
-    BulkPriceTier,
-    Cart,
-    CartItem,
     Order,
     OrderItem,
     PrintArea,
+    Product,
+    ProductCollection,
     ProductImage,
     ProductVariant,
 )
+from app.models.identity import AuthSession, CustomerProfile, User
+
+__all__ = [
+    "AuthSession",
+    "BulkInquiry",
+    "BulkInquiryItem",
+    "BulkPriceTier",
+    "BulkSolution",
+    "Cart",
+    "CartItem",
+    "Category",
+    "CustomerProfile",
+    "DesignMessage",
+    "DesignRequest",
+    "DesignRequestAttachment",
+    "DesignVersion",
+    "Order",
+    "OrderItem",
+    "PrintArea",
+    "Product",
+    "ProductCollection",
+    "ProductImage",
+    "ProductVariant",
+    "User",
+]
