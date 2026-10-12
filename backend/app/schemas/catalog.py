@@ -14,6 +14,7 @@ class ProductRead(BaseModel):
     id: str
     category_id: str
     category_slug: str
+    seller: dict | None = None
     sku: str | None = None
     short_description: str = ""
     compare_at_price: Decimal | None = None

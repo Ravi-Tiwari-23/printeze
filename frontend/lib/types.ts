@@ -2,6 +2,7 @@ export type Product = {
   id: string;
   category_id?: string;
   category_slug?: string;
+  seller?: {id:string;shop_name:string;city:string;state:string;shop_logo_url?:string|null}|null;
   sku?: string;
   short_description?: string;
   compare_at_price?: number | null;

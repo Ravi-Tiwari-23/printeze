@@ -67,6 +67,7 @@ class Product(Base):
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     category: Mapped[Category] = relationship(back_populates="products")
+    seller: Mapped["User | None"] = relationship(foreign_keys=[seller_id])  # noqa: F821
     sku: Mapped[str | None] = mapped_column(String(100), unique=True, nullable=True)
     short_description: Mapped[str] = mapped_column(Text, default="", server_default="")
     compare_at_price: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
