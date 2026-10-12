@@ -74,6 +74,12 @@ def require_seller(user: User = Depends(get_current_user)) -> User:
     return user
 
 
+def require_active_seller(user: User = Depends(require_seller)) -> User:
+    if user.seller_profile is None or user.seller_profile.status != "ACTIVE":
+        raise HTTPException(403, {"code": "SELLER_NOT_ACTIVE", "message": "An approved active seller account is required."})
+    return user
+
+
 def require_csrf(
     auth_session: AuthSession = Depends(get_current_session),
     x_csrf_token: str = Header(default=""),

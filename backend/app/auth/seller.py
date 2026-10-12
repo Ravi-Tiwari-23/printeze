@@ -14,6 +14,7 @@ from app.auth.schemas import CustomerLogin
 from app.auth.security import hash_password, verify_password
 from app.auth.tokens import queue_verification
 from app.core.database import get_db
+from app.marketplace.categories import create_memberships
 from app.models.identity import SellerProfile, User
 
 router = APIRouter(prefix="/auth/seller", tags=["seller-auth"])
@@ -164,6 +165,7 @@ def register_seller(
     )
     db.add(user)
     db.flush()
+    create_memberships(db, user.id, payload.category_slugs)
     queue_verification(db, user)
     grant = issue_session(db, user, request)
     db.commit()

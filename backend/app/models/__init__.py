@@ -19,9 +19,11 @@ from app.models.catalog import (
     ProductVariant,
 )
 from app.models.identity import AuthSession, CustomerProfile, SellerProfile, User
+from app.models.marketplace import AuditEvent, Notification, SellerCategory
 from app.models.notifications import EmailDelivery, OneTimeToken
 
 __all__ = [
+    "AuditEvent",
     "AuthSession",
     "BulkInquiry",
     "BulkInquiryItem",
@@ -36,6 +38,7 @@ __all__ = [
     "DesignRequestAttachment",
     "DesignVersion",
     "EmailDelivery",
+    "Notification",
     "OneTimeToken",
     "Order",
     "OrderItem",
@@ -44,6 +47,7 @@ __all__ = [
     "ProductCollection",
     "ProductImage",
     "ProductVariant",
+    "SellerCategory",
     "SellerProfile",
     "User",
 ]
