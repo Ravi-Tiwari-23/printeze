@@ -68,6 +68,18 @@ def require_customer(user: User = Depends(get_current_user)) -> User:
     return user
 
 
+def require_verified_customer(user: User = Depends(require_customer)) -> User:
+    if not user.email_verified:
+        raise HTTPException(403, {"code": "EMAIL_NOT_VERIFIED", "message": "Verify your email before checkout."})
+    return user
+
+
+def optional_current_user(request: Request, db: Session = Depends(get_db)) -> User | None:
+    if not request.cookies.get(SESSION_COOKIE):
+        return None
+    return get_current_session(request, db).user
+
+
 def require_seller(user: User = Depends(get_current_user)) -> User:
     if user.role != "SELLER":
         raise HTTPException(403, {"code": "SELLER_REQUIRED", "message": "Seller access required."})
