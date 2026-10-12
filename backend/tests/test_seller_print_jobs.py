@@ -8,6 +8,7 @@ from app.core.config import settings
 from app.models import (
     AuditEvent,
     Cart,
+    EmailDelivery,
     Notification,
     Order,
     OrderItem,
@@ -84,7 +85,9 @@ def test_seller_jobs_are_filterable_downloadable_and_strictly_owned(product_clie
         assert response.json()["total"] == 1
         detail = client.get(f"/api/v1/seller/print-jobs/{job_id}")
         assert detail.json()["assets"][0]["kind"] == "SPECIFICATION"
-        assert client.get(f"/api/v1/seller/print-jobs/{job_id}/assets/{asset_id}").status_code == 200
+        download = client.get(f"/api/v1/seller/print-jobs/{job_id}/assets/{asset_id}")
+        assert download.status_code == 200
+        assert download.headers["content-type"] == "application/pdf"
 
         authenticate(client, identities[2])
         assert client.get(f"/api/v1/seller/print-jobs/{job_id}").status_code == 404
@@ -117,8 +120,17 @@ def test_seller_can_transition_and_report_production_problems(product_client) ->
             json={"note": "The exported artwork has an unexpected crop mark."},
         )
         assert problem.status_code == 201
+        second_problem = client.post(
+            f"/api/v1/seller/print-jobs/{job_id}/problems",
+            headers=headers,
+            json={"note": "The replacement export also needs a bleed review."},
+        )
+        assert second_problem.status_code == 201
         with sessions() as db:
             assert db.scalar(select(Notification).where(Notification.kind == "PRINT_JOB_PROBLEM"))
             assert db.scalar(select(AuditEvent).where(AuditEvent.action == "PRINT_JOB_PROBLEM_REPORTED"))
-            assert len(list(db.scalars(select(PrintJobEvent).where(PrintJobEvent.print_job_id == job_id)))) == 3
+            assert len(list(db.scalars(select(PrintJobEvent).where(PrintJobEvent.print_job_id == job_id)))) == 4
+            assert len(list(db.scalars(select(EmailDelivery).where(
+                EmailDelivery.template == "admin_fulfilment_issue"
+            )))) == 2
     settings.local_upload_dir = previous

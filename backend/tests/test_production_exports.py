@@ -1,5 +1,6 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 
 from PIL import Image
 from sqlalchemy import select
@@ -7,6 +8,7 @@ from test_order_confirmation import checkout_order
 
 from app.core.config import settings
 from app.fulfillment.confirmation import VerifiedPaymentEvent, confirm_payment
+from app.fulfillment.exports import export_production_assets
 from app.models import PrintArea, ProductionAsset
 
 pytest_plugins = ("test_saved_designs",)
@@ -40,3 +42,33 @@ def test_exports_have_physical_pixel_dimensions_dpi_and_separate_views(design_cl
             pdf = next(asset for asset in assets if asset.kind == "SPECIFICATION_PDF")
             assert (Path(directory) / pdf.storage_key).read_bytes().startswith(b"%PDF")
         settings.local_upload_dir = previous
+
+
+def test_exports_use_encrypted_private_s3_objects_in_production(monkeypatch) -> None:
+    uploads = []
+
+    class FakeS3:
+        def put_object(self, **values):
+            uploads.append(values)
+
+    class Collector:
+        def add(self, _value):
+            pass
+
+    previous_backend, previous_bucket = settings.storage_backend, settings.s3_private_bucket
+    try:
+        settings.storage_backend, settings.s3_private_bucket = "s3", "private-production"
+        monkeypatch.setattr("app.fulfillment.exports.s3_client", lambda: FakeS3())
+        area = SimpleNamespace(
+            physical_width=25.4, physical_height=25.4, unit="mm", target_dpi=100,
+            view="Front", code="front",
+        )
+        job = SimpleNamespace(id="job-s3", product_id="product-1", quantity=2)
+        assets = export_production_assets(Collector(), job, [area])
+    finally:
+        settings.storage_backend, settings.s3_private_bucket = previous_backend, previous_bucket
+
+    assert len(assets) == len(uploads) == 2
+    assert {item["ContentType"] for item in uploads} == {"image/png", "application/pdf"}
+    assert all(item["Bucket"] == "private-production" for item in uploads)
+    assert all(item["ServerSideEncryption"] == "AES256" for item in uploads)

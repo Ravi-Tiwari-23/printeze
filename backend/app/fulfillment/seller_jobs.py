@@ -107,7 +107,10 @@ def download_production_asset(job_id: str, asset_id: str,
     ))
     if asset is None:
         raise HTTPException(404, {"code": "ASSET_NOT_FOUND", "message": "Production asset not found."})
-    return private_response(asset.storage_key, "application/pdf" if asset.kind == "SPECIFICATION" else "image/png")
+    return private_response(
+        asset.storage_key,
+        "application/pdf" if asset.kind.startswith("SPECIFICATION") else "image/png",
+    )
 
 
 @router.post("/{job_id}/transition", dependencies=[Depends(require_csrf)])
@@ -141,6 +144,7 @@ def report_seller_job_problem(job_id: str, payload: ProblemRequest,
                    subject_type="PRINT_JOB", subject_id=job.id,
                    details={"note": payload.note, "status": job.status}),
     ])
+    db.flush()
     enqueue_email(
         db, "admin_fulfilment_issue", settings.admin_notification_email,
         {"name": "Printeze admin", "order_id": job.order_id,

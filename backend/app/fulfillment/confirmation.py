@@ -2,7 +2,7 @@ import secrets
 from dataclasses import dataclass
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -26,7 +26,7 @@ class VerifiedPaymentEvent(BaseModel):
     payment_intent_id: str
     status: str
     signature_verified: bool
-    payload: dict = {}
+    payload: dict = Field(default_factory=dict)
 
 
 @dataclass(frozen=True)

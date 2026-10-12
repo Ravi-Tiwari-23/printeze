@@ -118,7 +118,10 @@ def download_admin_asset(job_id: str, asset_id: str, db: Session = Depends(get_d
     db.add(AuditEvent(actor_type="ADMIN", actor_id="admin-api-key", action="PRODUCTION_ASSET_DOWNLOADED",
                       subject_type="PRINT_JOB", subject_id=job_id, details={"asset_id": asset.id}))
     db.commit()
-    return private_response(asset.storage_key, "application/pdf" if asset.kind == "SPECIFICATION" else "image/png")
+    return private_response(
+        asset.storage_key,
+        "application/pdf" if asset.kind.startswith("SPECIFICATION") else "image/png",
+    )
 
 
 @router.post("/{job_id}/escalations", status_code=201)
@@ -136,6 +139,7 @@ def escalate_admin_job(job_id: str, payload: EscalationRequest, db: Session = De
                    subject_type="PRINT_JOB", subject_id=job.id,
                    details={"severity": payload.severity, "note": payload.note}),
     ])
+    db.flush()
     seller = db.get(User, job.seller_id) if job.seller_id else None
     if seller:
         enqueue_email(
