@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.dependencies import require_active_seller
 from app.core.database import get_db
-from app.models import Product, SellerCategory, User
+from app.models import PrintJob, Product, SellerCategory, User
 
 router = APIRouter(prefix="/seller/dashboard", tags=["seller-dashboard"])
 
@@ -64,6 +64,13 @@ def seller_dashboard(
             .group_by(Product.status)
         ).all()
     )
+    job_counts = dict(db.execute(
+        select(PrintJob.status, func.count(PrintJob.id))
+        .where(PrintJob.seller_id == user.id)
+        .group_by(PrintJob.status)
+    ).all())
+    queued_statuses = {"NEW", "DESIGN_REVIEW", "AWAITING_CUSTOMER_APPROVAL"}
+    progress_statuses = {"READY_FOR_PRODUCTION", "IN_PRODUCTION", "QUALITY_CHECK", "PACKED"}
     return SellerDashboard(
         shop_name=profile.shop_name,
         seller_status=profile.status,
@@ -75,7 +82,11 @@ def seller_dashboard(
             archived=product_counts.get("ARCHIVED", 0),
         ),
         orders=WorkCounts(),
-        print_jobs=JobCounts(),
+        print_jobs=JobCounts(
+            total=sum(job_counts.values()),
+            queued=sum(job_counts.get(value, 0) for value in queued_statuses),
+            in_progress=sum(job_counts.get(value, 0) for value in progress_statuses),
+        ),
         low_stock_variants=0,
         categories=CategoryCounts(
             approved=category_counts.get("APPROVED", 0),
