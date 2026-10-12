@@ -27,7 +27,7 @@ def serialize_product(product: Product) -> dict:
         "customization_config": config,
         "variants": [{key: getattr(v, key) for key in ["id", "sku", "colour", "size", "material", "price_adjustment", "stock_quantity", "active"]} for v in product.variants],
         "mockups": [{key: getattr(v, key) for key in ["id", "variant_id", "view", "colour", "image_url", "sort_order"]} for v in product.mockups],
-        "print_areas": [{key: getattr(v, key) for key in ["id", "name", "code", "description", "position", "active"]} for v in product.print_areas],
+        "print_areas": [{key: getattr(v, key) for key in ["id", "name", "code", "description", "view", "position", "physical_width", "physical_height", "unit", "target_dpi", "bleed", "safe_margin", "active"]} for v in product.print_areas],
     }
 
 

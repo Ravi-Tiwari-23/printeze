@@ -19,8 +19,11 @@ from app.marketplace.approvals import router as seller_approvals_router
 from app.marketplace.categories import router as seller_categories_router
 from app.marketplace.dashboard import router as seller_dashboard_router
 from app.marketplace.mockups import router as seller_mockups_router
+from app.marketplace.print_areas import router as seller_print_areas_router
 from app.marketplace.products import moderation_router as seller_product_moderation_router
 from app.marketplace.products import router as seller_products_router
+from app.marketplace.templates import admin_router as print_area_admin_router
+from app.marketplace.templates import seller_router as print_area_template_router
 
 app = FastAPI(
     title="Printeze Shop API",
@@ -51,6 +54,9 @@ app.include_router(seller_dashboard_router, prefix="/api/v1")
 app.include_router(seller_products_router, prefix="/api/v1")
 app.include_router(seller_product_moderation_router, prefix="/api/v1")
 app.include_router(seller_mockups_router, prefix="/api/v1")
+app.include_router(seller_print_areas_router, prefix="/api/v1")
+app.include_router(print_area_template_router, prefix="/api/v1")
+app.include_router(print_area_admin_router, prefix="/api/v1")
 app.include_router(seller_approvals_router, prefix="/api/v1")
 
 
