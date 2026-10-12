@@ -19,6 +19,7 @@ from app.customization.designs import router as saved_designs_router
 from app.customization.uploads import admin_router as artwork_admin_router
 from app.customization.uploads import router as artwork_router
 from app.customization.uploads import seller_router as artwork_seller_router
+from app.fulfillment.admin_jobs import router as admin_print_jobs_router
 from app.fulfillment.confirmation import router as payment_confirmation_router
 from app.fulfillment.seller_jobs import router as seller_print_jobs_router
 from app.marketplace.approvals import router as seller_approvals_router
@@ -70,6 +71,7 @@ app.include_router(artwork_router, prefix="/api/v1")
 app.include_router(artwork_seller_router, prefix="/api/v1")
 app.include_router(artwork_admin_router, prefix="/api/v1")
 app.include_router(payment_confirmation_router, prefix="/api/v1")
+app.include_router(admin_print_jobs_router, prefix="/api/v1")
 app.include_router(seller_print_jobs_router, prefix="/api/v1")
 app.include_router(seller_approvals_router, prefix="/api/v1")
 
