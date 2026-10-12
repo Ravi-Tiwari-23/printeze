@@ -86,6 +86,7 @@ class Product(Base):
     mockups: Mapped[list["ProductMockup"]] = relationship(
         cascade="all, delete-orphan", order_by="ProductMockup.sort_order", lazy="selectin"
     )
+    promotions: Mapped[list["Promotion"]] = relationship(cascade="all, delete-orphan", lazy="selectin")  # noqa: F821
 
 
 class ProductVariant(Base):
