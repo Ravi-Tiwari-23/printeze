@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.auth.customer import router as customer_auth_router
+from app.auth.seller import router as seller_auth_router
 from app.catalog.admin import router as admin_router
 from app.catalog.cart import router as cart_router
 from app.catalog.commerce import router as commerce_router
@@ -36,6 +37,7 @@ app.include_router(product_admin_router, prefix="/api/v1")
 app.include_router(cart_router, prefix="/api/v1")
 app.include_router(media_router, prefix="/api/v1")
 app.include_router(customer_auth_router, prefix="/api/v1")
+app.include_router(seller_auth_router, prefix="/api/v1")
 
 
 @app.exception_handler(HTTPException)

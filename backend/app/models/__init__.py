@@ -18,7 +18,7 @@ from app.models.catalog import (
     ProductImage,
     ProductVariant,
 )
-from app.models.identity import AuthSession, CustomerProfile, User
+from app.models.identity import AuthSession, CustomerProfile, SellerProfile, User
 
 __all__ = [
     "AuthSession",
@@ -41,5 +41,6 @@ __all__ = [
     "ProductCollection",
     "ProductImage",
     "ProductVariant",
+    "SellerProfile",
     "User",
 ]
