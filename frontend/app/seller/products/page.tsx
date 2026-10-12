@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { RouteShell } from "@/components/account/route-shell";
+import { SellerProductList } from "@/components/seller/product-list";
+import { SellerShell } from "@/components/seller/seller-shell";
 
 export default function SellerProductsPage() {
-  return <RouteShell eyebrow="Seller portal" title="My products" description="Manage category-specific product listings from one workspace."><div className="route-actions"><Link className="btn btn-primary" href="/seller/products/new">Add product</Link><Link className="btn btn-secondary" href="/seller/dashboard">Dashboard</Link></div></RouteShell>;
+  return <SellerShell><span className="kicker">Seller catalogue</span><h1>My products</h1><SellerProductList products={[]} /></SellerShell>;
 }

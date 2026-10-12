@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
 from app.models.catalog import Category, Product
+from app.models.identity import SellerProfile
 from app.schemas.catalog import PriceEstimate, ProductList, ProductRead
 
 router = APIRouter(prefix="/products", tags=["catalog"])
@@ -44,7 +45,15 @@ def list_products(
     from sqlalchemy import func, or_
 
     from app.models import ProductVariant
-    statement = select(Product).options(joinedload(Product.category)).where(Product.active.is_(True), Product.status == "active", Product.category.has(active=True))
+    seller_is_active = Product.seller_id.is_(None) | Product.seller_id.in_(
+        select(SellerProfile.user_id).where(SellerProfile.status == "ACTIVE")
+    )
+    public_lifecycle = (Product.seller_id.is_(None) & (Product.status == "active")) | (
+        Product.seller_id.is_not(None) & (Product.status == "PUBLISHED")
+    )
+    statement = select(Product).options(joinedload(Product.category)).where(
+        Product.active.is_(True), public_lifecycle, seller_is_active, Product.category.has(active=True)
+    )
     if category:
         statement = statement.where(Product.category.has(or_(Category.slug == category, Category.name == category)))
     for value, column in [(customizable, Product.customizable), (bulk_available, Product.bulk_available), (featured, Product.featured), (gift, Product.gift_suitable), (business, Product.business_suitable), (single, Product.allow_single_order)]:
@@ -69,7 +78,13 @@ def list_products(
 @router.get("/{slug}/price", response_model=PriceEstimate)
 def estimate_price(slug: str, quantity: int = Query(ge=1, le=1_000_000), variant_id: str | None = None, mode: str | None = None, db: Session = Depends(get_db)) -> PriceEstimate:
     from app.catalog.pricing import calculate_price
-    product = db.scalar(select(Product).where(Product.slug == slug, Product.active.is_(True), Product.status == "active"))
+    product = db.scalar(select(Product).where(
+        Product.slug == slug,
+        Product.active.is_(True),
+        ((Product.seller_id.is_(None) & (Product.status == "active")) |
+         (Product.seller_id.in_(select(SellerProfile.user_id).where(SellerProfile.status == "ACTIVE")) &
+          (Product.status == "PUBLISHED"))),
+    ))
     if product is None:
         raise HTTPException(status_code=404, detail="The requested product does not exist.")
     return PriceEstimate(**calculate_price(product, quantity, variant_id, {"customization_mode": mode} if mode else {}))
@@ -78,7 +93,13 @@ def estimate_price(slug: str, quantity: int = Query(ge=1, le=1_000_000), variant
 @router.get("/{slug}", response_model=ProductRead)
 def get_product(slug: str, db: Session = Depends(get_db)) -> dict:
     product = db.scalar(
-        select(Product).options(joinedload(Product.category)).where(Product.slug == slug, Product.active.is_(True))
+        select(Product).options(joinedload(Product.category)).where(
+            Product.slug == slug,
+            Product.active.is_(True),
+            ((Product.seller_id.is_(None) & (Product.status == "active")) |
+             (Product.seller_id.in_(select(SellerProfile.user_id).where(SellerProfile.status == "ACTIVE")) &
+              (Product.status == "PUBLISHED"))),
+        )
     )
     if product is None:
         raise HTTPException(status_code=404, detail={"code": "PRODUCT_NOT_FOUND", "message": "The requested product does not exist."})
