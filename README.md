@@ -107,6 +107,28 @@ The launcher creates these ignored local files when missing, then ensures their 
 
 Templates are committed as `.env.example` and `frontend\.env.example`. Never commit local environment files or real credentials.
 
+### Development marketplace seed
+
+With `APP_ENV=development`, apply migrations and run the explicit idempotent seed:
+
+```powershell
+Push-Location backend
+& .\.venv\Scripts\python.exe -m alembic upgrade head
+& .\.venv\Scripts\python.exe seed.py
+Pop-Location
+```
+
+The seed creates the 27 representative products and four approved sellers below. These accounts are local demonstrations only; all use password `DemoSeller2026!`.
+
+| Shop | Email |
+| --- | --- |
+| Printeze Official | `official@demo.printeze.shop` |
+| Campus Prints | `campus@demo.printeze.shop` |
+| PrintCraft Studio | `studio@demo.printeze.shop` |
+| Corporate Print Hub | `corporate@demo.printeze.shop` |
+
+The command refuses to run outside development. It creates no fabricated ratings or testimonials.
+
 Key production overrides:
 
 | Variable | Purpose |

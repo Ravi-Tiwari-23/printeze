@@ -2,6 +2,8 @@ from decimal import Decimal
 
 from sqlalchemy import select
 
+from app.auth.security import hash_password
+from app.core.config import settings
 from app.core.database import SessionLocal
 from app.marketplace.taxonomy import ensure_category_taxonomy
 from app.models import (
@@ -12,8 +14,21 @@ from app.models import (
     Product,
     ProductCollection,
     ProductImage,
+    ProductMockup,
     ProductVariant,
+    Promotion,
+    SellerCategory,
+    SellerProfile,
+    User,
 )
+
+DEMO_PASSWORD = "DemoSeller2026!"
+DEMO_SELLERS = [
+    {"shop_name": "Printeze Official", "email": "official@demo.printeze.shop", "owner": "Printeze Team", "city": "Jaipur", "description": "Official Printeze products and production-ready print essentials."},
+    {"shop_name": "Campus Prints", "email": "campus@demo.printeze.shop", "owner": "Asha Sharma", "city": "Jaipur", "description": "Campus merchandise, event apparel and student identity printing."},
+    {"shop_name": "PrintCraft Studio", "email": "studio@demo.printeze.shop", "owner": "Kabir Mehta", "city": "Udaipur", "description": "Personalised gifts, drinkware and carefully finished custom products."},
+    {"shop_name": "Corporate Print Hub", "email": "corporate@demo.printeze.shop", "owner": "Naina Kapoor", "city": "Gurugram", "description": "Corporate merchandise, team uniforms and marketing print at scale."},
+]
 
 IMAGES = {
     "mug": "/images/products/mug.png", "shirt": "/images/products/shirt.png",
@@ -166,6 +181,8 @@ BULK_SOLUTIONS = [
 
 
 def seed() -> None:
+    if settings.app_env.lower() != "development":
+        raise RuntimeError("Demo marketplace seed is allowed only when APP_ENV=development.")
     with SessionLocal.begin() as db:
         category_map = ensure_category_taxonomy(db)
         for item in PRODUCTS:
@@ -176,12 +193,33 @@ def seed() -> None:
                 db.add(category)
                 db.flush()
             category_map[slug] = category
+        sellers: list[User] = []
+        for seller_data in DEMO_SELLERS:
+            seller = db.scalar(select(User).where(User.email == seller_data["email"]))
+            if seller is None:
+                seller = User(
+                    email=seller_data["email"], password_digest=hash_password(DEMO_PASSWORD),
+                    role="SELLER", email_verified=True, status="ACTIVE",
+                )
+                seller.seller_profile = SellerProfile(
+                    owner_name=seller_data["owner"], mobile="9876543210",
+                    shop_name=seller_data["shop_name"], shop_description=seller_data["description"],
+                    shop_address=f"Demo production studio, {seller_data['city']}",
+                    city=seller_data["city"], state="Rajasthan" if seller_data["city"] != "Gurugram" else "Haryana",
+                    pin_code="302001" if seller_data["city"] == "Jaipur" else "313001",
+                    years_experience="YEARS_6_10", business_type="Proprietorship",
+                    requested_category_slugs=[], status="ACTIVE",
+                )
+                db.add(seller)
+                db.flush()
+            sellers.append(seller)
         for order, item in enumerate(PRODUCTS):
             record = db.scalar(select(Product).where(Product.slug == item["slug"]))
             if record is None:
                 record = Product(slug=item["slug"])
                 db.add(record)
             kind = item["kind"]
+            record.seller_id = sellers[order % len(sellers)].id
             record.category_id = category_map[item["category_slug"]].id
             record.name, record.description = item["name"], item["description"]
             record.starting_price, record.preview_kind = item["price"], kind
@@ -203,7 +241,7 @@ def seed() -> None:
             record.business_suitable = True
             record.short_description = item["description"]
             record.sku = f"PRZ-{item['slug'].upper()}"
-            record.status = "active"
+            record.status = "PUBLISHED"
             record.featured, record.sort_order = item["featured"], order
             if not record.images:
                 record.images = [
@@ -244,6 +282,33 @@ def seed() -> None:
                         stock_quantity=0,
                     )
                 ]
+            if not record.mockups:
+                record.mockups = [
+                    ProductMockup(view="Front", colour=record.variants[0].colour,
+                                   image_url=record.media[0]["url"], sort_order=0),
+                    ProductMockup(view="Back", colour=record.variants[0].colour,
+                                   image_url=record.media[min(1, len(record.media) - 1)]["url"], sort_order=1),
+                ]
+        for seller in sellers:
+            seller_products = list(db.scalars(select(Product).where(Product.seller_id == seller.id)))
+            for category_id in {item.category_id for item in seller_products}:
+                membership = db.scalar(select(SellerCategory).where(
+                    SellerCategory.seller_id == seller.id, SellerCategory.category_id == category_id
+                ))
+                if membership is None:
+                    db.add(SellerCategory(seller_id=seller.id, category_id=category_id,
+                                          status="APPROVED"))
+            promoted = seller_products[0]
+            promotion = db.scalar(select(Promotion).where(
+                Promotion.seller_id == seller.id, Promotion.product_id == promoted.id,
+                Promotion.name == "Demo quantity saving",
+            ))
+            if promotion is None:
+                db.add(Promotion(
+                    seller_id=seller.id, product_id=promoted.id, name="Demo quantity saving",
+                    code=None, discount_type="PERCENTAGE", value=Decimal(10),
+                    min_quantity=2, stackable=False, active=True, priority=10,
+                ))
         for order, (slug, name, kind, description, product_slugs) in enumerate(COLLECTIONS):
             record = db.scalar(select(ProductCollection).where(ProductCollection.slug == slug))
             if record is None:
@@ -260,7 +325,8 @@ def seed() -> None:
                 db.add(record)
             record.name, record.description, record.audience, record.items = name, description, audience, items
             record.active, record.sort_order = True, order
-    print(f"Seeded {len(PRODUCTS)} products, {len(COLLECTIONS)} collections and {len(BULK_SOLUTIONS)} bulk solutions.")
+    print(f"Seeded {len(PRODUCTS)} products across {len(DEMO_SELLERS)} demo sellers, "
+          f"{len(COLLECTIONS)} collections and {len(BULK_SOLUTIONS)} bulk solutions.")
 
 
 if __name__ == "__main__":
