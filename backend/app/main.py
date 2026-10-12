@@ -17,6 +17,7 @@ from app.catalog.router import router as catalog_router
 from app.core.config import settings
 from app.marketplace.approvals import router as seller_approvals_router
 from app.marketplace.categories import router as seller_categories_router
+from app.marketplace.dashboard import router as seller_dashboard_router
 
 app = FastAPI(
     title="Printeze Shop API",
@@ -43,6 +44,7 @@ app.include_router(customer_auth_router, prefix="/api/v1")
 app.include_router(seller_auth_router, prefix="/api/v1")
 app.include_router(account_token_router, prefix="/api/v1")
 app.include_router(seller_categories_router, prefix="/api/v1")
+app.include_router(seller_dashboard_router, prefix="/api/v1")
 app.include_router(seller_approvals_router, prefix="/api/v1")
 
 
