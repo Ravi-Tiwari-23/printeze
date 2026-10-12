@@ -32,6 +32,7 @@ from app.marketplace.products import moderation_router as seller_product_moderat
 from app.marketplace.products import router as seller_products_router
 from app.marketplace.templates import admin_router as print_area_admin_router
 from app.marketplace.templates import seller_router as print_area_template_router
+from app.notifications.events import router as notifications_router
 
 app = FastAPI(
     title="Printeze Shop API",
@@ -74,6 +75,7 @@ app.include_router(payment_confirmation_router, prefix="/api/v1")
 app.include_router(admin_print_jobs_router, prefix="/api/v1")
 app.include_router(seller_print_jobs_router, prefix="/api/v1")
 app.include_router(seller_approvals_router, prefix="/api/v1")
+app.include_router(notifications_router, prefix="/api/v1")
 
 
 @app.exception_handler(HTTPException)

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { NotificationCenter } from "@/components/notification-center";
 
 const sellerNavigation = [
   ["Overview", "/seller/dashboard"],
@@ -19,6 +20,6 @@ export function SellerShell({ children }: { children: ReactNode }) {
       <nav aria-label="Seller portal">{sellerNavigation.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</nav>
       <Link className="btn btn-outline-light" href="/">View marketplace</Link>
     </aside>
-    <section className="seller-content">{children}</section>
+    <section className="seller-content"><NotificationCenter />{children}</section>
   </main>;
 }

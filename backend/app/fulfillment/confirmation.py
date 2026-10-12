@@ -52,6 +52,9 @@ def transition_job(db: Session, job: PrintJob, to_status: str, actor_type: str, 
     previous = job.status; job.status = to_status; job.version += 1
     db.add(PrintJobEvent(print_job_id=job.id, from_status=previous, to_status=to_status,
                          actor_type=actor_type, actor_id=actor_id, note=note))
+    from app.notifications.events import emit_job_status_changed
+
+    emit_job_status_changed(db, job, to_status)
 
 
 def confirm_payment(db: Session, event: VerifiedPaymentEvent) -> ConfirmationResult:
@@ -68,6 +71,7 @@ def confirm_payment(db: Session, event: VerifiedPaymentEvent) -> ConfirmationRes
     db.add(PaymentEvent(provider_event_id=event.event_id, payment_intent_id=event.payment_intent_id,
                         event_type="PAYMENT_CONFIRMED", payload=event.payload)); db.flush()
     job_ids = []
+    created_jobs = []
     for item in order.items:
         product = db.get(Product, item.product_id)
         variant_id = item.snapshot.get("variant_id")
@@ -83,10 +87,13 @@ def confirm_payment(db: Session, event: VerifiedPaymentEvent) -> ConfirmationRes
                        product_id=item.product_id, variant_id=variant_id, saved_design_id=item.saved_design_id,
                        quantity=item.quantity, product_snapshot=item.snapshot, pricing_snapshot=item.pricing_snapshot,
                        design_snapshot=design.document if design else {})
-        db.add(job); db.flush(); job_ids.append(job.id)
+        db.add(job); db.flush(); job_ids.append(job.id); created_jobs.append(job)
         db.add(PrintJobEvent(print_job_id=job.id, from_status=None, to_status="NEW", actor_type="SYSTEM", actor_id=event.event_id))
         export_production_assets(db, job, product.print_areas)
     order.status = "confirmed"; order.payment_status = "PAID"
+    from app.notifications.events import emit_order_confirmed
+
+    emit_order_confirmed(db, order, created_jobs)
     try: db.commit()
     except IntegrityError:
         db.rollback()
