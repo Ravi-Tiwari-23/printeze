@@ -1,7 +1,14 @@
-import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ProductCard } from "@/components/product-card";
+import type { Product } from "@/lib/types";
+
+const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
 export default async function SellerStorefrontPage({ params }: { params: Promise<{ "seller-slug": string }> }) {
-  const { "seller-slug": sellerSlug } = await params;
-  const name = sellerSlug.split("-").filter(Boolean).map(part => `${part[0]?.toUpperCase() ?? ""}${part.slice(1)}`).join(" ");
-  return <main className="account-route section"><div className="wrap account-route-card"><span className="kicker">Printeze seller</span><h1>{name || "Seller storefront"}</h1><p>Approved products from this seller appear here and remain available throughout the shared Printeze catalogue.</p><Link className="btn btn-primary" href={`/shop?seller=${encodeURIComponent(sellerSlug)}`}>Browse seller products</Link></div></main>;
+  const { "seller-slug": reference } = await params;
+  const response = await fetch(`${apiUrl}/stores/${encodeURIComponent(reference)}`, { cache: "no-store" });
+  if (response.status === 404) notFound();
+  if (!response.ok) throw new Error("Seller storefront is temporarily unavailable.");
+  const data: { seller: { shop_name: string; description: string; city: string; state: string }; products: Product[]; total: number } = await response.json();
+  return <main><section className="storefront-hero"><div className="wrap"><span className="kicker">Printeze seller</span><h1>{data.seller.shop_name}</h1><p>{data.seller.description}</p><small>{data.seller.city}, {data.seller.state} · {data.total} published products</small></div></section><section className="wrap section"><h2>Products from {data.seller.shop_name}</h2>{data.products.length ? <div className="product-grid four-up">{data.products.map(product => <ProductCard key={product.id} product={product} />)}</div> : <div className="empty-state">This seller has no published products right now.</div>}</section></main>;
 }

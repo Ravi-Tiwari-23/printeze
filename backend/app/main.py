@@ -21,6 +21,7 @@ from app.customization.uploads import router as artwork_router
 from app.customization.uploads import seller_router as artwork_seller_router
 from app.fulfillment.admin_jobs import router as admin_print_jobs_router
 from app.fulfillment.confirmation import router as payment_confirmation_router
+from app.fulfillment.customer_orders import router as customer_orders_router
 from app.fulfillment.seller_jobs import router as seller_print_jobs_router
 from app.marketplace.approvals import router as seller_approvals_router
 from app.marketplace.categories import router as seller_categories_router
@@ -30,6 +31,7 @@ from app.marketplace.pricing_admin import router as seller_pricing_router
 from app.marketplace.print_areas import router as seller_print_areas_router
 from app.marketplace.products import moderation_router as seller_product_moderation_router
 from app.marketplace.products import router as seller_products_router
+from app.marketplace.storefronts import router as storefronts_router
 from app.marketplace.templates import admin_router as print_area_admin_router
 from app.marketplace.templates import seller_router as print_area_template_router
 from app.notifications.events import router as notifications_router
@@ -72,10 +74,12 @@ app.include_router(artwork_router, prefix="/api/v1")
 app.include_router(artwork_seller_router, prefix="/api/v1")
 app.include_router(artwork_admin_router, prefix="/api/v1")
 app.include_router(payment_confirmation_router, prefix="/api/v1")
+app.include_router(customer_orders_router, prefix="/api/v1")
 app.include_router(admin_print_jobs_router, prefix="/api/v1")
 app.include_router(seller_print_jobs_router, prefix="/api/v1")
 app.include_router(seller_approvals_router, prefix="/api/v1")
 app.include_router(notifications_router, prefix="/api/v1")
+app.include_router(storefronts_router, prefix="/api/v1")
 
 
 @app.exception_handler(HTTPException)

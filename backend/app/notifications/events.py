@@ -70,6 +70,8 @@ def emit_order_confirmed(db: Session, order: Order, jobs: list[PrintJob]) -> Non
             url = f"{settings.frontend_origin.rstrip('/')}/seller/print-jobs/{job.id}"
             payload = job_payload(job, order, url)
             payload["name"] = seller.seller_profile.shop_name if seller.seller_profile else "Print partner"
+            payload["delivery"] = "Available in the authenticated seller dashboard"
+            payload["total"] = str((job.pricing_snapshot or {}).get("total", ""))
             enqueue_email(db, "seller_new_order", seller.email, payload, f"print-job:{job.id}:seller-new-order")
             notify(db, user_id=seller.id, audience="SELLER", kind="NEW_PRINT_JOB",
                    title="New print order received", body=f"Order {order.id} is ready for review.",

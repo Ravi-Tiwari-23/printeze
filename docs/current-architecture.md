@@ -29,6 +29,8 @@ All application routers are mounted below `/api/v1`.
 | Seller catalogue | `/seller/products`, `/seller/products/{id}`, variants, mockups, print areas, pricing and promotions |
 | Customization | `/designs`, `/artwork`, seller/admin-authorized artwork downloads |
 | Commerce | `/carts`, `/cart/claim`, `/cart/items`, `/orders`, `/payments/development/confirm` |
+| Customer orders | `/account/orders`, `/account/orders/{id}` ownership-scoped tracking |
+| Seller storefronts | `/stores/{seller-id-or-slug}` active profile and published products |
 | Seller fulfilment | `/seller/print-jobs`, detail, asset download, transition and problem report routes |
 | Admin fulfilment | `/admin/print-jobs`, filtered detail, audited download and escalation routes |
 | Notifications | `/notifications`, `/notifications/{id}/read` plus the encrypted email outbox worker |
