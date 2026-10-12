@@ -21,7 +21,13 @@ from app.models.catalog import (
 )
 from app.models.designs import ArtworkAsset, SavedDesign
 from app.models.identity import AuthSession, CustomerProfile, SellerProfile, User
-from app.models.marketplace import AuditEvent, Notification, PrintAreaTemplate, SellerCategory
+from app.models.marketplace import (
+    AuditEvent,
+    Notification,
+    PrintAreaTemplate,
+    Promotion,
+    SellerCategory,
+)
 from app.models.notifications import EmailDelivery, OneTimeToken
 
 __all__ = [
@@ -52,6 +58,7 @@ __all__ = [
     "ProductImage",
     "ProductMockup",
     "ProductVariant",
+    "Promotion",
     "SavedDesign",
     "SellerCategory",
     "SellerProfile",
