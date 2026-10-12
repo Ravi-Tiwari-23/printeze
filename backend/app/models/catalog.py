@@ -169,6 +169,7 @@ class PrintArea(Base):
 class Cart(Base):
     __tablename__ = "carts"
     id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    customer_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     items: Mapped[list["CartItem"]] = relationship(cascade="all, delete-orphan", lazy="selectin")
@@ -182,18 +183,24 @@ class CartItem(Base):
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id", ondelete="RESTRICT"), index=True)
     variant_id: Mapped[str | None] = mapped_column(ForeignKey("product_variants.id", ondelete="RESTRICT"), nullable=True)
     design_request_id: Mapped[str | None] = mapped_column(ForeignKey("design_requests.id", ondelete="RESTRICT"), nullable=True)
+    saved_design_id: Mapped[str | None] = mapped_column(ForeignKey("saved_designs.id", ondelete="RESTRICT"), nullable=True)
     quantity: Mapped[int] = mapped_column(Integer)
     unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     customization: Mapped[dict] = mapped_column(JSON, default=dict)
+    pricing_snapshot: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class Order(Base):
     __tablename__ = "orders"
     id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
     cart_id: Mapped[str] = mapped_column(ForeignKey("carts.id", ondelete="RESTRICT"), index=True)
+    customer_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=True, index=True)
     status: Mapped[str] = mapped_column(String(40), default="awaiting_payment", index=True)
     customer: Mapped[dict] = mapped_column(JSON)
     total: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    payment_provider: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    payment_intent_id: Mapped[str | None] = mapped_column(String(120), nullable=True, unique=True)
+    payment_status: Mapped[str] = mapped_column(String(30), default="NOT_STARTED", server_default="NOT_STARTED")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     items: Mapped[list["OrderItem"]] = relationship(cascade="all, delete-orphan", lazy="selectin")
 
@@ -203,9 +210,12 @@ class OrderItem(Base):
     id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
     order_id: Mapped[str] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), index=True)
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id", ondelete="RESTRICT"), index=True)
+    seller_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=True, index=True)
+    saved_design_id: Mapped[str | None] = mapped_column(ForeignKey("saved_designs.id", ondelete="RESTRICT"), nullable=True)
     quantity: Mapped[int] = mapped_column(Integer)
     unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     snapshot: Mapped[dict] = mapped_column(JSON)
+    pricing_snapshot: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class BulkInquiry(Base):
