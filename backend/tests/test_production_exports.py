@@ -1,0 +1,42 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+from sqlalchemy import select
+from test_order_confirmation import checkout_order
+
+from app.core.config import settings
+from app.fulfillment.confirmation import VerifiedPaymentEvent, confirm_payment
+from app.models import PrintArea, ProductionAsset
+
+pytest_plugins = ("test_saved_designs",)
+
+
+def test_exports_have_physical_pixel_dimensions_dpi_and_separate_views(design_client) -> None:
+    client, sessions, identities = design_client
+    with sessions.begin() as db:
+        db.add_all([
+            PrintArea(product_id=identities["product_id"], name="Front", code="front", view="Front",
+                      position={"left": 0, "top": 0, "width": 1, "height": 1}, physical_width=25.4,
+                      physical_height=50.8, unit="mm", target_dpi=100),
+            PrintArea(product_id=identities["product_id"], name="Back", code="back", view="Back",
+                      position={"left": 0, "top": 0, "width": 1, "height": 1}, physical_width=50.8,
+                      physical_height=25.4, unit="mm", target_dpi=100),
+        ])
+    order = checkout_order(client, sessions, identities, 1)
+    previous = settings.local_upload_dir
+    with TemporaryDirectory(dir=Path.cwd()) as directory:
+        settings.local_upload_dir = Path(directory)
+        with sessions() as db:
+            result = confirm_payment(db, VerifiedPaymentEvent(event_id="export-event", payment_intent_id=order["payment_intent"]["id"], status="PAID", signature_verified=True))
+        with sessions() as db:
+            assets = list(db.scalars(select(ProductionAsset).where(ProductionAsset.print_job_id == result.print_job_ids[0])))
+            pngs = [asset for asset in assets if asset.kind == "PRINT_PNG"]
+            assert {(asset.view, asset.width_px, asset.height_px, asset.dpi) for asset in pngs} == {
+                ("Front", 100, 200, 100), ("Back", 200, 100, 100)}
+            for asset in pngs:
+                with Image.open(Path(directory) / asset.storage_key) as image:
+                    assert image.mode == "RGBA"
+            pdf = next(asset for asset in assets if asset.kind == "SPECIFICATION_PDF")
+            assert (Path(directory) / pdf.storage_key).read_bytes().startswith(b"%PDF")
+        settings.local_upload_dir = previous
