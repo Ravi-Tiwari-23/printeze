@@ -40,7 +40,7 @@ def test_development_seed_is_idempotent_and_builds_realistic_marketplace(monkeyp
         assert second_counts[0] == len(marketplace_seed.PRODUCTS)
         assert second_counts[1:] == (4, len(marketplace_seed.PRODUCTS) * 2, 4)
         assert set(db.scalars(select(SellerProfile.shop_name))) == {
-            "Printeze Official", "Campus Prints", "PrintCraft Studio", "Corporate Print Hub"
+            "Printezy Official", "Campus Prints", "PrintCraft Studio", "Corporate Print Hub"
         }
         products = list(db.scalars(select(Product)))
         assert all(product.seller_id and product.status == "PUBLISHED" for product in products)

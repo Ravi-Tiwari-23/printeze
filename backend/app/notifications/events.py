@@ -56,7 +56,7 @@ def emit_order_confirmed(db: Session, order: Order, jobs: list[PrintJob]) -> Non
                data={"order_id": order.id, "url": f"/account/orders/{order.id}"},
                dedupe_key=f"notification:order-confirmed:{order.id}:customer")
     enqueue_email(db, "admin_order_confirmation", settings.admin_notification_email,
-                  {"name": "Printeze admin", "order_id": order.id, "product": f"{len(jobs)} print jobs",
+                  {"name": "Printezy.shop admin", "order_id": order.id, "product": f"{len(jobs)} print jobs",
                    "quantity": sum(job.quantity for job in jobs), "variant": "Marketplace",
                    "customization": "Protected in admin dashboard", "total": str(order.total),
                    "delivery": "Redacted", "action_url": f"{settings.frontend_origin}/admin"},

@@ -44,7 +44,7 @@ export function CartView() {
   }
   const items = cart?.items ?? [];
   return <main className="wrap section cart-page">
-    <div className="section-heading"><div><span className="kicker">Your cart</span><h2>Everything, exactly as you set it.</h2><p>Prices are rechecked by Printeze whenever your cart changes.</p></div></div>
+    <div className="section-heading"><div><span className="kicker">Your cart</span><h2>Everything, exactly as you set it.</h2><p>Prices are rechecked by Printezy.shop whenever your cart changes.</p></div></div>
     {error && <p className="form-error" role="alert">{error}</p>}
     {busy && !cart && <div className="empty-state" role="status">Loading your cart…</div>}
     {items.length ? <div className="cart-layout"><div className="cart-items">{items.map(item => {

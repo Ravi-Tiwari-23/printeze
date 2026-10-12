@@ -88,7 +88,7 @@ def encrypt_sent_payload_marker(delivery: EmailDelivery) -> str:
 def main() -> None:
     from app.core.database import SessionLocal
 
-    parser = argparse.ArgumentParser(description="Deliver queued Printeze transactional emails.")
+    parser = argparse.ArgumentParser(description="Deliver queued Printezy.shop transactional emails.")
     parser.add_argument("--once", action="store_true", help="Process one batch and exit.")
     parser.add_argument("--interval", type=int, default=15, help="Seconds between batches.")
     args = parser.parse_args()

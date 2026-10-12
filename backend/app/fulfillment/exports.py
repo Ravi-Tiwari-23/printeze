@@ -45,7 +45,7 @@ def export_production_assets(db, job: PrintJob, print_areas) -> list[ProductionA
         db.add(asset); assets.append(asset)
     spec = Image.new("RGB", (1240, 1754), "white")
     draw = ImageDraw.Draw(spec)
-    draw.multiline_text((80, 80), f"Printeze production specification\nJob: {job.id}\nProduct: {job.product_id}\nQuantity: {job.quantity}\nViews: {', '.join(area.view for area in print_areas) or 'None'}", fill="black", spacing=16)
+    draw.multiline_text((80, 80), f"Printezy.shop production specification\nJob: {job.id}\nProduct: {job.product_id}\nQuantity: {job.quantity}\nViews: {', '.join(area.view for area in print_areas) or 'None'}", fill="black", spacing=16)
     buffer = io.BytesIO(); spec.save(buffer, format="PDF", resolution=150)
     spec_key = f"production/{job.id}/specification.pdf"
     store_private_asset(spec_key, buffer.getvalue(), "application/pdf")

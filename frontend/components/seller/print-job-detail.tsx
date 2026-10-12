@@ -39,7 +39,7 @@ export function PrintJobDetail({ initialJob }: { initialJob: PrintJobDetailData 
     catch (error) { setMessage(error instanceof Error ? error.message : "Status update failed."); }
   }
   async function reportProblem() {
-    try { await mutate(`/seller/print-jobs/${job.id}/problems`, { note }); setMessage("Problem reported to Printeze support."); }
+    try { await mutate(`/seller/print-jobs/${job.id}/problems`, { note }); setMessage("Problem reported to Printezy.shop support."); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Problem report failed."); }
   }
   return <article className="job-detail">

@@ -60,6 +60,6 @@ def test_job_status_queues_customer_updates_and_templates_have_exact_subjects(pr
         with sessions() as db:
             delivery = db.scalar(select(EmailDelivery).where(EmailDelivery.template == "customer_order_shipped"))
             assert delivery.recipient == "asha@example.com"
-            assert render_email(delivery.template, delivery.decrypted_payload()).subject == "Your Printeze order has shipped"
+            assert render_email(delivery.template, delivery.decrypted_payload()).subject == "Your Printezy.shop order has shipped"
             assert db.scalar(select(Notification).where(Notification.kind == "SHIPPED"))
     settings.local_upload_dir = previous

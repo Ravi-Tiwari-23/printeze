@@ -37,7 +37,7 @@ from app.marketplace.templates import seller_router as print_area_template_route
 from app.notifications.events import router as notifications_router
 
 app = FastAPI(
-    title="Printeze Shop API",
+    title="Printezy.shop API",
     version="0.1.0",
     docs_url="/docs" if settings.app_env != "production" else None,
     redoc_url=None,

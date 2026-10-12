@@ -147,7 +147,7 @@ def report_seller_job_problem(job_id: str, payload: ProblemRequest,
     db.flush()
     enqueue_email(
         db, "admin_fulfilment_issue", settings.admin_notification_email,
-        {"name": "Printeze admin", "order_id": job.order_id,
+        {"name": "Printezy.shop admin", "order_id": job.order_id,
          "product": (job.product_snapshot or {}).get("name", "Custom print product"),
          "quantity": job.quantity, "variant": "", "customization": payload.note,
          "total": "", "delivery": "Redacted",
