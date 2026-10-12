@@ -16,12 +16,16 @@ def serialize_product(product: Product) -> dict:
     media = [{"id": i.id, "url": i.url, "alt": i.alt, "role": i.role, "crop": i.crop, "variant_id": i.variant_id, "is_primary": i.is_primary, "sort_order": i.sort_order} for i in sorted(product.images, key=lambda i: (not i.is_primary, i.sort_order))]
     tiers = [{"id": t.id, "min_quantity": t.min_quantity, "max_quantity": t.max_quantity, "unit_price": t.unit_price, "label": t.label} for t in product.bulk_tiers]
     config = dict(product.customization_config or {})
+    seller_profile = product.seller.seller_profile if product.seller_id and product.seller else None
     if product.print_areas:
         config["positions"] = [area.name for area in product.print_areas if area.active]
     return {
         **{key: getattr(product, key) for key in ["id", "slug", "name", "description", "starting_price", "customizable", "bulk_available", "featured", "preview_kind", "options", "tags", "collections", "gift_options", "quote_threshold", "sku", "short_description", "compare_at_price", "status", "allow_single_order", "gift_suitable", "business_suitable", "track_inventory", "minimum_quantity", "specifications", "created_at", "updated_at", "category_id", "active"]},
         "category_name": product.category.name,
         "category_slug": product.category.slug,
+        "seller": ({"id": product.seller_id, "shop_name": seller_profile.shop_name,
+                    "city": seller_profile.city, "state": seller_profile.state,
+                    "shop_logo_url": seller_profile.shop_logo_url} if seller_profile else None),
         "media": media or product.media,
         "price_tiers": tiers or product.price_tiers,
         "customization_config": config,
