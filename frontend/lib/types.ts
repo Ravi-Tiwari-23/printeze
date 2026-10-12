@@ -53,6 +53,6 @@ export type PriceEstimate = { product_slug: string; quantity: number; unit_price
 
 export type Variant = {id?:string;sku:string;colour:string;size:string;material:string;price_adjustment:number;stock_quantity:number;active:boolean};
 export type ProductMockup = {id:string;variant_id:string|null;view:string;colour:string;image_url:string;sort_order:number};
-export type PrintArea = {id?:string;name:string;code:string;description:string;position:{left:number;top:number;width:number;height:number};active:boolean};
+export type PrintArea = {id?:string;name:string;code:string;description:string;view?:string;position:{left:number;top:number;width:number;height:number};physical_width?:number;physical_height?:number;unit?:string;target_dpi?:number;bleed?:number;safe_margin?:number;active:boolean};
 export type Category = {id:string;name:string;slug:string;description:string;parent_id:string|null;image_url:string|null;sort_order:number;active:boolean};
 export type ImageCrop = {x:number;y:number;width:number;height:number};

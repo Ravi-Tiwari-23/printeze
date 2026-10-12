@@ -1,0 +1,7 @@
+import type { DesignAction, DesignState } from "./design-state";
+import { defaultTextLayer } from "./design-canvas";
+
+export function EditorToolbar({ state, dispatch, allowText, allowImage }: { state: DesignState; dispatch: (action: DesignAction) => void; allowText: boolean; allowImage: boolean }) {
+  const selected = state.selectedLayerId;
+  return <div className="editor-toolbar" aria-label="Design tools">{allowText && <button type="button" onClick={() => dispatch({ type: "add", layer: defaultTextLayer(crypto.randomUUID()) })}>Add text</button>}{allowImage && <button type="button" onClick={() => dispatch({ type: "add", layer: { id: crypto.randomUUID(), kind: "image", x: .3, y: .25, width: .4, height: .4, rotation: 0 } })}>Add image</button>}<button type="button" disabled={!selected} onClick={() => selected && dispatch({ type: "duplicate", id: selected, newId: crypto.randomUUID() })}>Duplicate</button><button type="button" disabled={!selected} onClick={() => selected && dispatch({ type: "reorder", id: selected, direction: "front" })}>Bring front</button><button type="button" disabled={!selected} onClick={() => selected && dispatch({ type: "delete", id: selected })}>Delete</button><button type="button" disabled={!state.history.length} onClick={() => dispatch({ type: "undo" })}>Undo</button><button type="button" disabled={!state.future.length} onClick={() => dispatch({ type: "redo" })}>Redo</button></div>;
+}
