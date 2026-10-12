@@ -15,6 +15,10 @@ from app.catalog.product_admin import router as product_admin_router
 from app.catalog.quotes import router as quotes_router
 from app.catalog.router import router as catalog_router
 from app.core.config import settings
+from app.customization.designs import router as saved_designs_router
+from app.customization.uploads import admin_router as artwork_admin_router
+from app.customization.uploads import router as artwork_router
+from app.customization.uploads import seller_router as artwork_seller_router
 from app.marketplace.approvals import router as seller_approvals_router
 from app.marketplace.categories import router as seller_categories_router
 from app.marketplace.dashboard import router as seller_dashboard_router
@@ -57,6 +61,10 @@ app.include_router(seller_mockups_router, prefix="/api/v1")
 app.include_router(seller_print_areas_router, prefix="/api/v1")
 app.include_router(print_area_template_router, prefix="/api/v1")
 app.include_router(print_area_admin_router, prefix="/api/v1")
+app.include_router(saved_designs_router, prefix="/api/v1")
+app.include_router(artwork_router, prefix="/api/v1")
+app.include_router(artwork_seller_router, prefix="/api/v1")
+app.include_router(artwork_admin_router, prefix="/api/v1")
 app.include_router(seller_approvals_router, prefix="/api/v1")
 
 
