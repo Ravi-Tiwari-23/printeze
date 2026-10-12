@@ -18,6 +18,7 @@ from app.core.config import settings
 from app.marketplace.approvals import router as seller_approvals_router
 from app.marketplace.categories import router as seller_categories_router
 from app.marketplace.dashboard import router as seller_dashboard_router
+from app.marketplace.mockups import router as seller_mockups_router
 from app.marketplace.products import moderation_router as seller_product_moderation_router
 from app.marketplace.products import router as seller_products_router
 
@@ -49,6 +50,7 @@ app.include_router(seller_categories_router, prefix="/api/v1")
 app.include_router(seller_dashboard_router, prefix="/api/v1")
 app.include_router(seller_products_router, prefix="/api/v1")
 app.include_router(seller_product_moderation_router, prefix="/api/v1")
+app.include_router(seller_mockups_router, prefix="/api/v1")
 app.include_router(seller_approvals_router, prefix="/api/v1")
 
 

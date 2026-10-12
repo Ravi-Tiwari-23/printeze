@@ -13,6 +13,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
     Uuid,
     func,
     text,
@@ -82,6 +83,9 @@ class Product(Base):
     variants: Mapped[list["ProductVariant"]] = relationship(cascade="all, delete-orphan", lazy="selectin")
     bulk_tiers: Mapped[list["BulkPriceTier"]] = relationship(cascade="all, delete-orphan", order_by="BulkPriceTier.min_quantity", lazy="selectin")
     print_areas: Mapped[list["PrintArea"]] = relationship(cascade="all, delete-orphan", lazy="selectin")
+    mockups: Mapped[list["ProductMockup"]] = relationship(
+        cascade="all, delete-orphan", order_by="ProductMockup.sort_order", lazy="selectin"
+    )
 
 
 class ProductVariant(Base):
@@ -111,6 +115,23 @@ class ProductImage(Base):
     crop: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
     is_primary: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class ProductMockup(Base):
+    __tablename__ = "product_mockups"
+    __table_args__ = (
+        UniqueConstraint("product_id", "view", "colour", "variant_id", name="uq_product_mockup_view"),
+    )
+
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), index=True)
+    variant_id: Mapped[str | None] = mapped_column(
+        ForeignKey("product_variants.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    view: Mapped[str] = mapped_column(String(60))
+    colour: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    image_url: Mapped[str] = mapped_column(String(1000))
+    sort_order: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
 class BulkPriceTier(Base):
