@@ -12,6 +12,7 @@ from app.auth.dependencies import issue_session, require_seller
 from app.auth.rate_limit import login_limiter
 from app.auth.schemas import CustomerLogin
 from app.auth.security import hash_password, verify_password
+from app.auth.tokens import queue_verification
 from app.core.database import get_db
 from app.models.identity import SellerProfile, User
 
@@ -163,6 +164,7 @@ def register_seller(
     )
     db.add(user)
     db.flush()
+    queue_verification(db, user)
     grant = issue_session(db, user, request)
     db.commit()
     set_session_cookie(response, grant.token)

@@ -12,6 +12,7 @@ from app.auth.dependencies import (
 from app.auth.rate_limit import login_limiter
 from app.auth.schemas import AuthResponse, CustomerLogin, CustomerRegister, PasswordChange, UserRead
 from app.auth.security import hash_password, verify_password
+from app.auth.tokens import queue_verification
 from app.core.config import settings
 from app.core.database import get_db
 from app.models.identity import AuthSession, CustomerProfile, User
@@ -58,6 +59,7 @@ def register_customer(
     user.customer_profile = CustomerProfile(full_name=payload.full_name, mobile=payload.mobile)
     db.add(user)
     db.flush()
+    queue_verification(db, user)
     grant = issue_session(db, user, request)
     db.commit()
     set_session_cookie(response, grant.token)

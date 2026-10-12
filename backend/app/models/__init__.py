@@ -19,6 +19,7 @@ from app.models.catalog import (
     ProductVariant,
 )
 from app.models.identity import AuthSession, CustomerProfile, SellerProfile, User
+from app.models.notifications import EmailDelivery, OneTimeToken
 
 __all__ = [
     "AuthSession",
@@ -34,6 +35,8 @@ __all__ = [
     "DesignRequest",
     "DesignRequestAttachment",
     "DesignVersion",
+    "EmailDelivery",
+    "OneTimeToken",
     "Order",
     "OrderItem",
     "PrintArea",
