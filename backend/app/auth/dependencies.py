@@ -68,6 +68,12 @@ def require_customer(user: User = Depends(get_current_user)) -> User:
     return user
 
 
+def require_seller(user: User = Depends(get_current_user)) -> User:
+    if user.role != "SELLER":
+        raise HTTPException(403, {"code": "SELLER_REQUIRED", "message": "Seller access required."})
+    return user
+
+
 def require_csrf(
     auth_session: AuthSession = Depends(get_current_session),
     x_csrf_token: str = Header(default=""),
