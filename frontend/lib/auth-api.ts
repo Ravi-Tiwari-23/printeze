@@ -1,0 +1,36 @@
+const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+const csrfKey = "printeze-csrf";
+
+export type AuthUser = {
+  id: string;
+  email: string;
+  role: string;
+  email_verified: boolean;
+  full_name: string;
+  mobile: string | null;
+};
+
+export async function authRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const csrf = typeof window === "undefined" ? "" : sessionStorage.getItem(csrfKey) ?? "";
+  const response = await fetch(`${api}${path}`, {
+    ...init,
+    credentials: "include",
+    headers: {
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...(csrf ? { "X-CSRF-Token": csrf } : {}),
+      ...init.headers,
+    },
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error?.message ?? "Request failed");
+  }
+  if (response.status === 204) return undefined as T;
+  const body = await response.json();
+  if (body.csrf_token && typeof window !== "undefined") sessionStorage.setItem(csrfKey, body.csrf_token);
+  return body as T;
+}
+
+export function clearCsrf() {
+  if (typeof window !== "undefined") sessionStorage.removeItem(csrfKey);
+}
