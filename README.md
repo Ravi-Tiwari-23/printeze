@@ -2,6 +2,8 @@
 
 Standalone custom-printing storefront built with Next.js, React, TypeScript, Tailwind CSS, FastAPI, SQLAlchemy, Alembic, and PostgreSQL for production. This repository is independent of the existing `printeze.in` Django application.
 
+See the [current architecture audit](docs/current-architecture.md) for the existing routes, modules, data model, trust boundaries, verified baseline, and marketplace implementation gaps.
+
 ## Windows local setup
 
 1. Clone or open this repository in VS Code.
@@ -124,7 +126,9 @@ Manual validation commands, when needed:
 
 ```powershell
 & .\backend\.venv\Scripts\ruff.exe check backend\app backend\migrations backend\seed.py backend\tests
-& .\backend\.venv\Scripts\python.exe -m pytest -q backend\tests
+Push-Location backend
+& .\.venv\Scripts\python.exe -m pytest -q tests
+Pop-Location
 npm run lint --prefix frontend
 npm test --prefix frontend
 npm run build --prefix frontend
