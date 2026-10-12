@@ -42,6 +42,9 @@ class Product(Base):
     __table_args__ = (CheckConstraint("starting_price >= 0", name="product_price_positive"), CheckConstraint("minimum_quantity >= 1", name="product_moq_positive"))
 
     id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    seller_id: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), nullable=True, index=True
+    )
     category_id: Mapped[str] = mapped_column(ForeignKey("categories.id", ondelete="RESTRICT"), index=True)
     slug: Mapped[str] = mapped_column(String(160), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(180), index=True)

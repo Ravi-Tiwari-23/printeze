@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.dependencies import require_active_seller
 from app.core.database import get_db
-from app.models import SellerCategory, User
+from app.models import Product, SellerCategory, User
 
 router = APIRouter(prefix="/seller/dashboard", tags=["seller-dashboard"])
 
@@ -57,10 +57,23 @@ def seller_dashboard(
         ).all()
     )
     profile = user.seller_profile
+    product_counts = dict(
+        db.execute(
+            select(Product.status, func.count(Product.id))
+            .where(Product.seller_id == user.id)
+            .group_by(Product.status)
+        ).all()
+    )
     return SellerDashboard(
         shop_name=profile.shop_name,
         seller_status=profile.status,
-        products=StatusCounts(),
+        products=StatusCounts(
+            total=sum(product_counts.values()),
+            draft=product_counts.get("DRAFT", 0),
+            pending_review=product_counts.get("PENDING_REVIEW", 0),
+            published=product_counts.get("PUBLISHED", 0),
+            archived=product_counts.get("ARCHIVED", 0),
+        ),
         orders=WorkCounts(),
         print_jobs=JobCounts(),
         low_stock_variants=0,
