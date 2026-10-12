@@ -3,6 +3,7 @@ from decimal import Decimal
 from sqlalchemy import select
 
 from app.core.database import SessionLocal
+from app.marketplace.taxonomy import ensure_category_taxonomy
 from app.models import (
     BulkPriceTier,
     BulkSolution,
@@ -166,10 +167,10 @@ BULK_SOLUTIONS = [
 
 def seed() -> None:
     with SessionLocal.begin() as db:
-        category_map: dict[str, Category] = {}
+        category_map = ensure_category_taxonomy(db)
         for item in PRODUCTS:
             slug = item["category_slug"]
-            category = db.scalar(select(Category).where(Category.slug == slug))
+            category = category_map.get(slug) or db.scalar(select(Category).where(Category.slug == slug))
             if category is None:
                 category = Category(name=item["category"], slug=slug)
                 db.add(category)
