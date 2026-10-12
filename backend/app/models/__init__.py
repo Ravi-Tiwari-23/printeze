@@ -20,7 +20,7 @@ from app.models.catalog import (
     ProductVariant,
 )
 from app.models.identity import AuthSession, CustomerProfile, SellerProfile, User
-from app.models.marketplace import AuditEvent, Notification, SellerCategory
+from app.models.marketplace import AuditEvent, Notification, PrintAreaTemplate, SellerCategory
 from app.models.notifications import EmailDelivery, OneTimeToken
 
 __all__ = [
@@ -44,6 +44,7 @@ __all__ = [
     "Order",
     "OrderItem",
     "PrintArea",
+    "PrintAreaTemplate",
     "Product",
     "ProductCollection",
     "ProductImage",

@@ -147,12 +147,20 @@ class BulkPriceTier(Base):
 
 class PrintArea(Base):
     __tablename__ = "print_areas"
+    __table_args__ = (UniqueConstraint("product_id", "view", "code", name="uq_print_area_view_code"),)
     id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(100))
     code: Mapped[str] = mapped_column(String(100))
     description: Mapped[str] = mapped_column(Text, default="")
+    view: Mapped[str] = mapped_column(String(60), default="Front", server_default="Front")
     position: Mapped[dict] = mapped_column(JSON, default=dict)
+    physical_width: Mapped[Decimal] = mapped_column(Numeric(10, 3), default=100, server_default="100")
+    physical_height: Mapped[Decimal] = mapped_column(Numeric(10, 3), default=100, server_default="100")
+    unit: Mapped[str] = mapped_column(String(10), default="mm", server_default="mm")
+    target_dpi: Mapped[int] = mapped_column(Integer, default=300, server_default="300")
+    bleed: Mapped[Decimal] = mapped_column(Numeric(10, 3), default=0, server_default="0")
+    safe_margin: Mapped[Decimal] = mapped_column(Numeric(10, 3), default=0, server_default="0")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
