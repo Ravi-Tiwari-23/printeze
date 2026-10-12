@@ -24,7 +24,7 @@ from app.models import (
 
 DEMO_PASSWORD = "DemoSeller2026!"
 DEMO_SELLERS = [
-    {"shop_name": "Printeze Official", "email": "official@demo.printeze.shop", "owner": "Printeze Team", "city": "Jaipur", "description": "Official Printeze products and production-ready print essentials."},
+    {"shop_name": "Printezy Official", "email": "official@demo.printeze.shop", "owner": "Printezy Team", "city": "Jaipur", "description": "Official Printezy.shop products and production-ready print essentials."},
     {"shop_name": "Campus Prints", "email": "campus@demo.printeze.shop", "owner": "Asha Sharma", "city": "Jaipur", "description": "Campus merchandise, event apparel and student identity printing."},
     {"shop_name": "PrintCraft Studio", "email": "studio@demo.printeze.shop", "owner": "Kabir Mehta", "city": "Udaipur", "description": "Personalised gifts, drinkware and carefully finished custom products."},
     {"shop_name": "Corporate Print Hub", "email": "corporate@demo.printeze.shop", "owner": "Naina Kapoor", "city": "Gurugram", "description": "Corporate merchandise, team uniforms and marketing print at scale."},

@@ -1,6 +1,6 @@
-# Printeze Shop
+# Printezy.shop
 
-Standalone custom-printing storefront built with Next.js, React, TypeScript, Tailwind CSS, FastAPI, SQLAlchemy, Alembic, and PostgreSQL for production. This repository is independent of the existing `printeze.in` Django application.
+Responsive multi-vendor custom-printing marketplace built with Next.js, React, TypeScript, Tailwind CSS, FastAPI, SQLAlchemy, Alembic, and PostgreSQL for production.
 
 See the [current architecture audit](docs/current-architecture.md) for the existing routes, modules, data model, trust boundaries, verified baseline, and marketplace implementation gaps.
 
@@ -122,7 +122,7 @@ The seed creates the 27 representative products and four approved sellers below.
 
 | Shop | Email |
 | --- | --- |
-| Printeze Official | `official@demo.printeze.shop` |
+| Printezy Official | `official@demo.printeze.shop` |
 | Campus Prints | `campus@demo.printeze.shop` |
 | PrintCraft Studio | `studio@demo.printeze.shop` |
 | Corporate Print Hub | `corporate@demo.printeze.shop` |

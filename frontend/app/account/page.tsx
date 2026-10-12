@@ -5,8 +5,8 @@ export default function AccountPage() {
   return (
     <main className="account-route section">
       <div className="wrap">
-        <span className="kicker">Your Printeze account</span>
-        <h1>Choose how you use Printeze.</h1>
+        <span className="kicker">Your Printezy.shop account</span>
+        <h1>Choose how you use Printezy.shop.</h1>
         <p className="account-route-lead">Customers manage orders and designs. Sellers manage products and print work through a separate, protected portal.</p>
       <NotificationCenter />
       <div className="account-choice-grid">

@@ -2,32 +2,62 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
-import { ChevronDown, Heart, Menu, PackageSearch, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import { Headphones, Heart, Menu, Search, ShoppingCart, UserRound, X } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
+import { primaryNavigation } from "@/lib/storefront-navigation";
+import { CART_UPDATED_EVENT, cartItemCount, readAnonymousWishlist, WISHLIST_UPDATED_EVENT } from "@/lib/storefront-state";
 
-const groups = [
-  ["Clothing", [["T-Shirts", "/custom-t-shirts"], ["Polo T-Shirts", "/shop/custom-polo-t-shirt"], ["Caps", "/custom-caps"]]],
-  ["Drinkware", [["Mugs", "/personalised-mugs"], ["Photo Mugs", "/shop/photo-mug"], ["Gift Sets", "/shop/personalized-gift-combo"]]],
-  ["Business", [["ID Cards", "/id-card-printing"], ["Brochures", "/shop/tri-fold-brochure"], ["Flyers", "/pamphlet-printing"]]],
-  ["Print", [["Magazines", "/magazine-printing"], ["Pamphlets", "/pamphlet-printing"], ["Bulk Solutions", "/bulk"]]],
-] as const;
+const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
 export function SiteHeader() {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [wishlistCount, setWishlistCount] = useState(0);
+  const [cartCount, setCartCount] = useState(0);
+
+  const refreshCounts = useCallback(async () => {
+    setWishlistCount(readAnonymousWishlist(localStorage).length);
+    const token = localStorage.getItem("printeze-cart-token");
+    if (!token) { setCartCount(0); return; }
+    try {
+      const response = await fetch(`${api}/cart`, { credentials: "include", headers: { "X-Cart-Token": token } });
+      if (response.ok) setCartCount(cartItemCount(await response.json()));
+    } catch {
+      // Preserve the last known count while the API is temporarily unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshCounts();
+    window.addEventListener(CART_UPDATED_EVENT, refreshCounts);
+    window.addEventListener(WISHLIST_UPDATED_EVENT, refreshCounts);
+    window.addEventListener("storage", refreshCounts);
+    return () => {
+      window.removeEventListener(CART_UPDATED_EVENT, refreshCounts);
+      window.removeEventListener(WISHLIST_UPDATED_EVENT, refreshCounts);
+      window.removeEventListener("storage", refreshCounts);
+    };
+  }, [refreshCounts]);
+
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const query = new FormData(event.currentTarget).get("q")?.toString().trim();
     if (query) router.push(`/shop?q=${encodeURIComponent(query)}`);
   }
+
   return <header className="site-header">
-    <div className="wrap nav-main"><Link className="brand" href="/">printeze<span>.</span><small>SHOP</small></Link>
-      <form className="header-search" onSubmit={search}><Search size={18}/><input name="q" aria-label="Search products" placeholder="Search mugs, gifts, 500 T-shirts…"/><button>Search</button></form>
-      <div className="nav-actions"><Link className="nav-icon desktop-action" href="/orders"><PackageSearch/><span>Track order</span></Link><Link className="nav-icon desktop-action" href="/account"><UserRound/><span>Account</span></Link><Link className="nav-icon desktop-action" href="/wishlist"><Heart/><span>Wishlist</span></Link><Link className="nav-icon cart-action" href="/cart" aria-label="Shopping cart"><ShoppingBag/><span>Cart</span></Link><button className="mobile-trigger" onClick={() => setMobileOpen(value => !value)} aria-expanded={mobileOpen} aria-label="Toggle navigation">{mobileOpen ? <X/> : <Menu/>}</button></div>
+    <div className="wrap nav-main">
+      <button className="mobile-trigger" onClick={() => setMobileOpen((value) => !value)} aria-expanded={mobileOpen} aria-controls="storefront-navigation" aria-label="Toggle navigation">{mobileOpen ? <X/> : <Menu/>}</button>
+      <BrandLogo/>
+      <form className="header-search" onSubmit={search}><Search size={18}/><input name="q" aria-label="Search products" placeholder="Search custom T-shirts, mugs, gifts, ID cards…"/><button>Search</button></form>
+      <div className="nav-actions">
+        <Link className="nav-icon desktop-action support-action" href="/help"><Headphones/><span>Help & Support<small>Support options</small></span></Link>
+        <Link className="nav-icon desktop-action" href="/account"><UserRound/><span>Account</span></Link>
+        <Link className="nav-icon count-action" href="/wishlist" aria-label={`Wishlist, ${wishlistCount} items`}><Heart/><span>Wishlist</span>{wishlistCount > 0 && <b>{wishlistCount}</b>}</Link>
+        <Link className="nav-icon count-action cart-action" href="/cart" aria-label={`Shopping cart, ${cartCount} items`}><ShoppingCart/><span>Cart</span>{cartCount > 0 && <b>{cartCount}</b>}</Link>
+      </div>
     </div>
-    <nav className={`nav-categories ${mobileOpen ? "open" : ""}`} aria-label="Main navigation"><div className="wrap nav-category-inner">
-      <div className="mega-trigger"><button>Products <ChevronDown size={14}/></button><div className="mega-menu">{groups.map(([heading, links]) => <div key={heading}><strong>{heading}</strong>{links.map(([label, href]) => <Link onClick={() => setMobileOpen(false)} href={href} key={label}>{label}</Link>)}</div>)}</div></div>
-      <Link onClick={() => setMobileOpen(false)} href="/personalised-gifts">Personalised Gifts</Link><Link onClick={() => setMobileOpen(false)} href="/bulk">Business & Bulk</Link><Link onClick={() => setMobileOpen(false)} href="/bulk/corporate">Corporate</Link><Link onClick={() => setMobileOpen(false)} href="/bulk/schools-colleges">Schools & Colleges</Link><Link onClick={() => setMobileOpen(false)} href="/#personalize">Design Your Own</Link><Link onClick={() => setMobileOpen(false)} href="/support">Help & Support</Link>
-    </div></nav>
+    <nav id="storefront-navigation" className={`nav-categories ${mobileOpen ? "open" : ""}`} aria-label="Main navigation"><div className="wrap nav-category-inner">{primaryNavigation.map((item, index) => <Link className={index === 0 ? "all-products-link" : index === primaryNavigation.length - 1 ? "bulk-orders-link" : ""} onClick={() => setMobileOpen(false)} href={item.href} key={item.label}>{item.label}</Link>)}</div></nav>
   </header>;
 }

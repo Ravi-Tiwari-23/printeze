@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: str | None = None
     smtp_from_email: str = "no-reply@printeze.shop"
-    smtp_from_name: str = "Printeze Shop"
+    smtp_from_name: str = "Printezy.shop"
     smtp_use_tls: bool = True
     admin_notification_email: str = "admin@printeze.shop"
 

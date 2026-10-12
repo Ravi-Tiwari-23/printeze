@@ -36,9 +36,11 @@ def test_templates_have_branded_html_and_plain_text() -> None:
         {"name": "Asha", "verification_url": "https://printeze.shop/account/verify?token=secret"},
     )
 
-    assert rendered.subject == "Verify your Printeze Shop email"
+    assert rendered.subject == "Verify your Printezy.shop email"
     assert "<html" in rendered.html
-    assert "Printeze Shop" in rendered.html
+    assert "Printezy.shop" in rendered.html
+    assert "#102C4B" in rendered.html
+    assert "#E64E45" in rendered.html
     assert "https://printeze.shop/account/verify?token=secret" in rendered.text
     assert "<" not in rendered.text
 

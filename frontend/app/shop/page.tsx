@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getProducts } from "@/lib/api";
 import { CatalogListing } from "@/components/catalog-listing";
 
-export const metadata: Metadata = { title: "Shop custom gifts and print", description: "Explore personalized gifts, apparel and printing from Printeze Shop." };
+export const metadata: Metadata = { title: "Shop custom gifts and print", description: "Explore personalised gifts, apparel and printing from Printezy.shop." };
 export const dynamic = "force-dynamic";
 
 export default async function ShopPage({searchParams}:{searchParams:Promise<{q?:string;category?:string}>}) {

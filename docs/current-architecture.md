@@ -1,4 +1,4 @@
-# Current Printeze Shop Architecture
+# Current Printezy.shop Architecture
 
 This document describes the implemented multi-vendor marketplace after milestones 1–22. The design rationale and ordered execution plan remain under `docs/superpowers/`.
 
@@ -54,6 +54,8 @@ Verified payment confirmation is idempotent by provider event ID and order-item 
 
 ## Frontend experiences
 
+- Navy/coral Printezy.shop brand system with reusable gift-box logos, generated application/Open Graph icons, responsive utility/header/category navigation, canonical category pages, and a reference-matched data-backed homepage.
+- Anonymous Wishlist and cart counts retain the existing local cart/favourites keys and update from browser events; account-backed Wishlist synchronization remains Phase 2 work.
 - Storefront discovery, product galleries, seller attribution, variants, tier pricing and related products.
 - Multi-view customization with layer add/select/move/rotate, undo/redo and serialized saved designs.
 - Verified customer checkout, saved-design dashboard and notification center.

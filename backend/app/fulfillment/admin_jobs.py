@@ -52,7 +52,7 @@ def summary(db: Session, job: PrintJob) -> dict:
     product, seller, category = marketplace_context(db, job)
     return {
         "id": job.id, "order_id": job.order_id, "seller_id": job.seller_id,
-        "seller_name": seller.shop_name if seller else "Printeze",
+        "seller_name": seller.shop_name if seller else "Printezy.shop",
         "product_id": job.product_id,
         "product_name": (job.product_snapshot or {}).get("name") or (product.name if product else "Product"),
         "category_id": category.id if category else None,

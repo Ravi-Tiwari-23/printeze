@@ -1,4 +1,4 @@
-import type { BulkSolution, Collection, Product } from "@/lib/types";
+import type { BulkSolution, Category, Collection, Product } from "@/lib/types";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
@@ -25,6 +25,18 @@ export async function getBulkSolutions(): Promise<BulkSolution[]> {
     const response = await fetch(`${apiUrl}/bulk-solutions/`, { next: { revalidate: 60 } });
     return response.ok ? response.json() : [];
   } catch { return []; }
+}
+
+export async function getCategories(): Promise<Category[]> {
+  try {
+    const response = await fetch(`${apiUrl}/categories/`, { next: { revalidate: 60 } });
+    return response.ok ? response.json() : [];
+  } catch { return []; }
+}
+
+export async function getCategory(slug: string): Promise<Category | null> {
+  const categories = await getCategories();
+  return categories.find((category) => category.slug === slug && category.active !== false) ?? null;
 }
 
 export async function getProduct(slug:string):Promise<Product|null> {
