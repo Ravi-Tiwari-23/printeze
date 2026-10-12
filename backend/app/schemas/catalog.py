@@ -26,6 +26,7 @@ class ProductRead(BaseModel):
     minimum_quantity: int = 1
     specifications: dict = Field(default_factory=dict)
     variants: list[dict] = Field(default_factory=list)
+    mockups: list[dict] = Field(default_factory=list)
     print_areas: list[dict] = Field(default_factory=list)
     slug: str
     name: str

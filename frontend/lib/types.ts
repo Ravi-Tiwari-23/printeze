@@ -15,6 +15,7 @@ export type Product = {
   specifications?: Record<string,string>;
   updated_at?: string;
   variants?: Variant[];
+  mockups?: ProductMockup[];
   print_areas?: PrintArea[];
   slug: string;
   name: string;
@@ -51,6 +52,7 @@ export type BulkSolution = { slug: string; name: string; description: string; au
 export type PriceEstimate = { product_slug: string; quantity: number; unit_price: number | null; total: number | null; regular_total: number; savings: number; requires_quote: boolean; tier_label: string };
 
 export type Variant = {id?:string;sku:string;colour:string;size:string;material:string;price_adjustment:number;stock_quantity:number;active:boolean};
+export type ProductMockup = {id:string;variant_id:string|null;view:string;colour:string;image_url:string;sort_order:number};
 export type PrintArea = {id?:string;name:string;code:string;description:string;position:{left:number;top:number;width:number;height:number};active:boolean};
 export type Category = {id:string;name:string;slug:string;description:string;parent_id:string|null;image_url:string|null;sort_order:number;active:boolean};
 export type ImageCrop = {x:number;y:number;width:number;height:number};
