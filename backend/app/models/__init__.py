@@ -20,6 +20,7 @@ from app.models.catalog import (
     ProductVariant,
 )
 from app.models.designs import ArtworkAsset, SavedDesign
+from app.models.fulfillment import PaymentEvent, PrintJob, PrintJobEvent, ProductionAsset
 from app.models.identity import AuthSession, CustomerProfile, SellerProfile, User
 from app.models.marketplace import (
     AuditEvent,
@@ -51,13 +52,17 @@ __all__ = [
     "OneTimeToken",
     "Order",
     "OrderItem",
+    "PaymentEvent",
     "PrintArea",
     "PrintAreaTemplate",
+    "PrintJob",
+    "PrintJobEvent",
     "Product",
     "ProductCollection",
     "ProductImage",
     "ProductMockup",
     "ProductVariant",
+    "ProductionAsset",
     "Promotion",
     "SavedDesign",
     "SellerCategory",
