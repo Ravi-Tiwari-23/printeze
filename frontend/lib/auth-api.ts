@@ -14,6 +14,12 @@ export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
 
+export function customerAuthPayload(form: FormData, register: boolean) {
+  const values = Object.fromEntries(form);
+  // Literal[True] on the existing API requires a JSON boolean, not FormData text.
+  return register ? { ...values, accept_terms: form.get("accept_terms") === "true" } : values;
+}
+
 export async function authRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   let csrf = typeof window === "undefined" ? "" : sessionStorage.getItem(csrfKey) ?? "";
   const mutation = !["GET","HEAD"].includes((init.method ?? "GET").toUpperCase());

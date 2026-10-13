@@ -9,8 +9,6 @@ const sellerNavigation = [
   ["Orders", "/seller/orders"],
   ["Print jobs", "/seller/print-jobs"],
   ["Categories", "/seller/categories"],
-  ["Storefront", "/seller/storefront"],
-  ["Settings", "/seller/settings"],
 ] as const;
 
 export function SellerShell({ children }: { children: ReactNode }) {

@@ -64,7 +64,7 @@ export function CustomerDashboard() {
     catch (error) { setMessage((error as Error).message); setBusy(false); }
   }
 
-  return <main className="account-dashboard">
+  return <section className="account-dashboard">
     <header className="account-dashboard-head"><div><span className="kicker">Customer account</span><h1>{profile ? `Welcome, ${profile.full_name}` : "Your Printezy.shop dashboard"}</h1><p>Manage your details and keep every order, design and saved product together.</p></div><button className="btn btn-secondary" disabled={busy} onClick={() => void logout()}>Sign out</button></header>
     {message && <p className="account-message" role="status">{message}</p>}
     <nav className="account-summary-grid" aria-label="Customer account sections">
@@ -79,5 +79,5 @@ export function CustomerDashboard() {
         <details><summary>Add an address</summary><form className="auth-form" onSubmit={addAddress}><label className="field-label">Label<input className="field" name="label" required placeholder="Home or Work"/></label><label className="field-label">Recipient<input className="field" name="recipient_name" required/></label><label className="field-label">Phone<input className="field" name="phone" required minLength={7}/></label><label className="field-label full">Address line 1<input className="field" name="line1" required minLength={5}/></label><label className="field-label full">Address line 2<input className="field" name="line2"/></label><label className="field-label">City<input className="field" name="city" required/></label><label className="field-label">State<input className="field" name="state" required/></label><label className="field-label">PIN code<input className="field" name="postcode" inputMode="numeric" pattern="[0-9]{6}" required/></label><label className="check-label"><input type="checkbox" name="is_default" value="true"/>Use as default</label><button className="btn btn-primary" disabled={busy}>Save address</button></form></details>
       </section>
     </div>
-  </main>;
+  </section>;
 }

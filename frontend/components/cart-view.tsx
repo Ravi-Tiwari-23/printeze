@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { cartRequest } from "@/lib/cart-api";
 import { cartUpdatePayload } from "@/lib/cart-state";
+import { CART_UPDATED_EVENT } from "@/lib/storefront-state";
 import { ProductImage } from "@/components/product-image";
 import type { ImageCrop } from "@/lib/types";
 
@@ -34,11 +35,12 @@ export function CartView() {
     try {
       await cartRequest(`/cart/items/${item.id}`, { method: "PATCH", body: JSON.stringify(cartUpdatePayload(item, quantity)) });
       await load();
+      window.dispatchEvent(new Event(CART_UPDATED_EVENT));
     } catch (reason) { setError((reason as Error).message); setBusy(false); }
   }
   async function remove(id: string) {
     setBusy(true);
-    try { await cartRequest(`/cart/items/${id}`, { method: "DELETE" }); await load(); }
+    try { await cartRequest(`/cart/items/${id}`, { method: "DELETE" }); await load(); window.dispatchEvent(new Event(CART_UPDATED_EVENT)); }
     catch (reason) { setError((reason as Error).message); setBusy(false); }
   }
   const items = cart?.items ?? [];
