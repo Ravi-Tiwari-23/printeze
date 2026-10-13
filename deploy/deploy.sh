@@ -15,6 +15,7 @@ trap 'rm -rf -- "$staging"; rm -f -- "$archive"' EXIT
 tar -xzf "$archive" -C "$staging"
 test -f "$staging/frontend/server.js"
 test -f "$staging/frontend/.next/BUILD_ID"
+"$app_dir/backend/.venv/bin/python" "$staging/deploy/prepare-limited-launch.py" "$app_dir"
 # Validate the incoming application's requirements before touching the live app.
 # Settings resolves its .env relative to the staged project root.
 test -f "$app_dir/.env" || { echo 'Production environment file is missing.' >&2; exit 1; }

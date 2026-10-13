@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><AnnouncementBar/><SiteHeader />{children}<SiteFooter /><SupportLauncher/></body></html>;
+  return <html lang="en"><body><AnnouncementBar/><SiteHeader />{process.env.NEXT_PUBLIC_LIMITED_LAUNCH === "true" && <aside className="wrap" role="status"><p>Limited launch: browse and customize products. Online checkout, new accounts and email recovery are temporarily unavailable.</p></aside>}{children}<SiteFooter /><SupportLauncher/></body></html>;
 }

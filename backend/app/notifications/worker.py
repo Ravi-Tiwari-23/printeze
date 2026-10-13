@@ -23,6 +23,8 @@ class DeliverySummary:
 
 
 def send_email(delivery: EmailDelivery) -> None:
+    if settings.limited_launch:
+        raise OSError("Email is disabled during limited launch")
     if not settings.smtp_host:
         raise OSError("SMTP_HOST is not configured")
     rendered = render_email(delivery.template, delivery.decrypted_payload())
@@ -45,6 +47,8 @@ def send_email(delivery: EmailDelivery) -> None:
 def deliver_due_email_ids(
     session_factory: sessionmaker, limit: int = 50
 ) -> DeliverySummary:
+    if settings.limited_launch:
+        return DeliverySummary(attempted=0, sent=0, failed=0)
     now = datetime.now(UTC)
     with session_factory() as db:
         ids = list(

@@ -1,5 +1,27 @@
 # Production deployment
 
+## Limited launch
+
+The current production workflow explicitly enables LIMITED_LAUNCH on the server
+and builds with NEXT_PUBLIC_LIMITED_LAUNCH=true. This supports persistent SQLite
+and local private uploads without S3, SMTP or Razorpay. Checkout/payment creation,
+customer/seller registration and verification/recovery email requests return 503;
+the storefront explains those limitations. Email workers do not send, and newly
+created notification emails are marked DISABLED rather than queued for later.
+
+The deployment setup retains a strong existing SECRET_KEY or securely generates
+one if the current key is weak and no encrypted staff/email records exist. It
+refuses to invalidate existing encrypted data. Environment and SQLite backups are
+retained under APP_DIR/.deployment-backups before migrations. Local uploads remain
+under APP_DIR/backend/local_uploads; arrange off-server backups separately.
+The configured public origin/API are https://printezy.shop and its /api/v1 path.
+
+To enable full production commerce later, configure all requirements below,
+remove the limited-launch preparation call from deploy.sh, set LIMITED_LAUNCH=false
+on the server and rebuild without NEXT_PUBLIC_LIMITED_LAUNCH=true. Do not rotate
+the application key casually; encrypted data depends on it. Production catalogue
+content must be supplied separately; development seeders are not run by deployment.
+
 CI runs on pushes to main and pull requests targeting main. CD checks both apps,
 builds Next.js on an Ubuntu x86_64 GitHub runner, then deploys on pushes to prod.
 The server uses Node.js 24 and Python 3.12. No frontend build or npm install runs

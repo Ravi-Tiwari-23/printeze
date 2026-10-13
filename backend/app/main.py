@@ -63,6 +63,26 @@ app = FastAPI(
     docs_url="/docs" if settings.app_env != "production" else None,
     redoc_url=None,
 )
+
+
+@app.middleware("http")
+async def limited_launch_guard(request: Request, call_next):
+    path = request.url.path.rstrip("/")
+    disabled = {
+        "/api/v1/auth/customer/register", "/api/v1/auth/seller/register",
+        "/api/v1/auth/verification/resend", "/api/v1/auth/password/forgot",
+        "/api/v1/orders",
+    }
+    if settings.limited_launch and request.method not in {"GET", "HEAD", "OPTIONS"} and (
+        path in disabled or path.startswith("/api/v1/payments/")
+    ):
+        return JSONResponse(status_code=503, content={"error": {
+            "code": "LIMITED_LAUNCH",
+            "message": "Online checkout, new registrations and email recovery are temporarily unavailable during our limited launch.",
+        }})
+    return await call_next(request)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],

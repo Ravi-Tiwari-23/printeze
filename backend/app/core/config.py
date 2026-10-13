@@ -11,6 +11,7 @@ PROJECT_ROOT = BACKEND_DIR.parent
 
 class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
+    limited_launch: bool = False
 
     @field_validator("app_env", mode="before")
     @classmethod

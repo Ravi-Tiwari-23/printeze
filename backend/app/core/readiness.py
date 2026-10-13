@@ -11,6 +11,14 @@ def production_issues(config: Settings) -> list[str]:
     origin=urlparse(config.frontend_origin)
     if origin.scheme!="https" or not origin.hostname or origin.hostname in {"localhost","127.0.0.1"} or origin.path not in {"","/"}:
         issues.append("FRONTEND_ORIGIN must be the exact HTTPS frontend origin.")
+    if config.limited_launch:
+        if not config.database_url.startswith(("sqlite:///", "postgresql://", "postgresql+psycopg://")):
+            issues.append("DATABASE_URL must use persistent SQLite or PostgreSQL.")
+        if config.database_url in {"sqlite:///:memory:", "sqlite:///"}:
+            issues.append("DATABASE_URL must use a persistent database file.")
+        if config.active_storage_backend != "local":
+            issues.append("Limited launch requires STORAGE_BACKEND=local.")
+        return issues
     if not config.database_url.startswith(("postgresql://","postgresql+psycopg://")):
         issues.append("DATABASE_URL must use the production PostgreSQL database.")
     if config.active_storage_backend!="s3" or not config.s3_private_bucket or not config.s3_public_bucket or config.s3_private_bucket==config.s3_public_bucket:

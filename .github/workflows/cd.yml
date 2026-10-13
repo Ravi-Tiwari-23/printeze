@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      NEXT_PUBLIC_SITE_URL: http://3.25.27.130
-      NEXT_PUBLIC_API_URL: http://3.25.27.130/api/v1
+      NEXT_PUBLIC_SITE_URL: https://printezy.shop
+      NEXT_PUBLIC_API_URL: https://printezy.shop/api/v1
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
           npm ci
           npm run lint
           npm test
-          npm run build
+          NEXT_PUBLIC_LIMITED_LAUNCH=true npm run build
       - name: Package runtime files
         run: |
           mkdir -p dist/frontend/.next dist/backend dist/deploy
@@ -50,6 +50,7 @@ jobs:
           test -f dist/frontend/server.js
           cp -a backend/app backend/migrations backend/alembic.ini backend/requirements.txt backend/seed.py dist/backend/
           cp deploy/deploy.sh dist/deploy/
+          cp deploy/prepare-limited-launch.py dist/deploy/
           tar -czf "$RUNNER_TEMP/shop-${GITHUB_SHA}.tar.gz" -C dist .
       - name: Deploy prebuilt application over SSH
         env:
