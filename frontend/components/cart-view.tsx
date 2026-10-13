@@ -5,11 +5,12 @@ import { Gift, Minus, Palette, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { cartRequest } from "@/lib/cart-api";
+import { cartUpdatePayload } from "@/lib/cart-state";
 import { ProductImage } from "@/components/product-image";
 import type { ImageCrop } from "@/lib/types";
 
 type ServerCartItem = {
-  id: string; product_id: string; variant_id: string | null; slug: string; name: string;
+  id: string; product_id: string; variant_id: string | null; saved_design_id?: string | null; slug: string; name: string;
   quantity: number; unit_price: number; tier_label: string; media: { url: string; alt: string; crop?: ImageCrop }[];
   customization: Record<string, unknown> & { customization_mode?: string; text?: string; font?: string;
     placement?: string; options?: Record<string, string>; artwork_file_key?: string;
@@ -31,9 +32,7 @@ export function CartView() {
   async function update(item: ServerCartItem, quantity: number) {
     setBusy(true);
     try {
-      await cartRequest(`/cart/items/${item.id}`, { method: "PATCH", body: JSON.stringify({
-        product_id: item.product_id, variant_id: item.variant_id, quantity, customization: item.customization,
-      }) });
+      await cartRequest(`/cart/items/${item.id}`, { method: "PATCH", body: JSON.stringify(cartUpdatePayload(item, quantity)) });
       await load();
     } catch (reason) { setError((reason as Error).message); setBusy(false); }
   }
@@ -57,7 +56,7 @@ export function CartView() {
           {custom.design_request_reference && <p>Design request: <strong>{custom.design_request_reference}</strong></p>}
           <div className="cart-options">{Object.entries(custom.options ?? {}).map(([key, value]) => <span key={key}>{key}: {value}</span>)}</div>
           {gift?.enabled && <div className="cart-gift"><Gift size={15}/><span><strong>Gift order · {gift.packaging}</strong>{gift.message && <small>“{gift.message}”</small>}</span></div>}
-          <div className="cart-actions"><Link href={`/shop/${item.slug}`}>Edit customisation</Link></div>
+          <div className="cart-actions"><Link href={`/products/${item.slug}/customize`}>Edit customisation</Link></div>
         </div>
         <div className="cart-item-end"><strong>₹{(Number(item.unit_price) * item.quantity).toLocaleString("en-IN")}</strong><small>{item.tier_label}</small><div className="quantity-row"><button disabled={busy || item.quantity <= 1} aria-label="Decrease quantity" onClick={() => void update(item, item.quantity - 1)}><Minus size={12}/></button>{item.quantity}<button disabled={busy} aria-label="Increase quantity" onClick={() => void update(item, item.quantity + 1)}><Plus size={12}/></button></div><button disabled={busy} className="remove-button" onClick={() => void remove(item.id)} aria-label={`Remove ${item.name}`}><Trash2 size={16}/></button></div>
       </article>;

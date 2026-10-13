@@ -28,8 +28,10 @@ def owned_design(db: Session, customer_id: str, design_id: str) -> SavedDesign:
     return design
 
 
-def serialize(design: SavedDesign) -> dict:
-    return {key: getattr(design, key) for key in ["id", "name", "product_id", "seller_id", "document", "preview_key", "version", "status", "created_at", "updated_at"]}
+def serialize(design: SavedDesign, db: Session) -> dict:
+    product = db.get(Product, design.product_id)
+    return {**{key: getattr(design, key) for key in ["id", "name", "product_id", "seller_id", "document", "preview_key", "version", "status", "created_at", "updated_at"]},
+            "product_slug": product.slug if product else None}
 
 
 def checked_product(db: Session, document: DesignDocumentV1) -> Product:
@@ -57,7 +59,7 @@ def validate_asset_ownership(db: Session, customer_id: str, document: DesignDocu
 @router.get("")
 def list_designs(user: User = Depends(require_customer), db: Session = Depends(get_db)) -> list[dict]:
     designs = db.scalars(select(SavedDesign).where(SavedDesign.customer_id == user.id).order_by(SavedDesign.updated_at.desc()))
-    return [serialize(design) for design in designs]
+    return [serialize(design, db) for design in designs]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -68,12 +70,12 @@ def create_design(payload: DesignCreate, _csrf=Depends(require_csrf), user: User
                          name=payload.name, document=payload.document.model_dump(mode="json"), preview_key=payload.preview_key)
     db.add(design)
     db.commit()
-    return serialize(design)
+    return serialize(design, db)
 
 
 @router.get("/{design_id}")
 def get_design(design_id: str, user: User = Depends(require_customer), db: Session = Depends(get_db)) -> dict:
-    return serialize(owned_design(db, user.id, design_id))
+    return serialize(owned_design(db, user.id, design_id), db)
 
 
 @router.put("/{design_id}")
@@ -90,4 +92,4 @@ def update_design(design_id: str, payload: DesignUpdate, _csrf=Depends(require_c
     design.preview_key = payload.preview_key
     design.version += 1
     db.commit()
-    return serialize(design)
+    return serialize(design, db)

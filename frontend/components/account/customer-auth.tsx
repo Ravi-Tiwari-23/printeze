@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { authRequest, clearCsrf } from "@/lib/auth-api";
+import { syncGuestWishlist } from "@/lib/wishlist-api";
 
 type Mode = "login" | "register" | "dashboard";
 
@@ -17,7 +18,8 @@ export function CustomerAuth({ mode }: { mode: Mode }) {
     const data = Object.fromEntries(new FormData(event.currentTarget));
     try {
       await authRequest(`/auth/customer/${mode}`, { method: "POST", body: JSON.stringify(data) });
-      window.location.assign("/account/customer/dashboard");
+      await syncGuestWishlist();
+      window.location.assign("/account/dashboard");
     } catch (error) {
       setMessage((error as Error).message);
     } finally {
@@ -29,7 +31,7 @@ export function CustomerAuth({ mode }: { mode: Mode }) {
     try {
       await authRequest("/auth/customer/logout", { method: "POST" });
       clearCsrf();
-      window.location.assign("/account/customer/login");
+      window.location.assign("/account/login");
     } catch (error) {
       setMessage((error as Error).message);
     }
@@ -40,5 +42,5 @@ export function CustomerAuth({ mode }: { mode: Mode }) {
   }
 
   const register = mode === "register";
-  return <div className="account-route-card"><span className="kicker">Customer account</span><h1>{register ? "Create customer account" : "Customer sign in"}</h1><form className="auth-form" onSubmit={submit}>{register && <label className="field-label">Full name<input className="field" name="full_name" required minLength={2}/></label>}<label className="field-label">Email address<input className="field" name="email" type="email" required/></label>{register && <label className="field-label">Mobile number (optional)<input className="field" name="mobile" inputMode="tel"/></label>}<label className="field-label">Password<input className="field" name="password" type="password" required minLength={register ? 12 : 1}/></label>{register && <><label className="field-label">Confirm password<input className="field" name="confirm_password" type="password" required minLength={12}/></label><label className="check-label"><input name="accept_terms" type="checkbox" value="true" required/>I accept the Terms and Conditions</label></>}<button className="btn btn-primary" disabled={busy}>{busy ? "Please wait…" : register ? "Create account" : "Sign in"}</button>{message && <p role="alert" className="form-error">{message}</p>}</form><div className="route-actions">{register ? <Link href="/account/customer/login">Already have an account?</Link> : <><Link href="/account/customer/register">Create customer account</Link><Link href="/account/forgot-password">Forgot password?</Link></>}</div></div>;
+  return <div className="account-route-card"><span className="kicker">Customer account</span><h1>{register ? "Create customer account" : "Customer sign in"}</h1><form className="auth-form" onSubmit={submit}>{register && <label className="field-label">Full name<input className="field" name="full_name" required minLength={2}/></label>}<label className="field-label">Email address<input className="field" name="email" type="email" required/></label>{register && <label className="field-label">Mobile number (optional)<input className="field" name="mobile" inputMode="tel"/></label>}<label className="field-label">Password<input className="field" name="password" type="password" required minLength={register ? 12 : 1}/></label>{register && <><label className="field-label">Confirm password<input className="field" name="confirm_password" type="password" required minLength={12}/></label><label className="check-label"><input name="accept_terms" type="checkbox" value="true" required/>I accept the Terms and Conditions</label></>}<button className="btn btn-primary" disabled={busy}>{busy ? "Please wait…" : register ? "Create account" : "Sign in"}</button>{message && <p role="alert" className="form-error">{message}</p>}</form><div className="route-actions">{register ? <Link href="/account/login">Already have an account?</Link> : <><Link href="/account/register">Create customer account</Link><Link href="/account/forgot-password">Forgot password?</Link></>}</div></div>;
 }

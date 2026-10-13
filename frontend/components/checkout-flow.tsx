@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, CreditCard, MapPin, PackageCheck } from "
 import { FormEvent, useEffect, useState } from "react";
 
 import { cartRequest } from "@/lib/cart-api";
+import { authRequest, type AuthUser } from "@/lib/auth-api";
 import { ProductImage } from "@/components/product-image";
 import type { ImageCrop } from "@/lib/types";
 
@@ -18,7 +19,17 @@ export function CheckoutFlow() {
   const [busy, setBusy] = useState(false);
   const [order, setOrder] = useState<{id:string;status:string;total:number;payment_intent?:{provider:string;status:string;development_only:boolean}}|null>(null);
   const [customer, setCustomer] = useState({name:"", email:"", phone:"", address:"", city:"", postcode:""});
-  useEffect(() => { cartRequest("/cart/claim", {method:"POST"}).then(setCart).catch(reason => setError((reason as Error).message)); }, []);
+  useEffect(() => {
+    void Promise.all([
+      cartRequest<CheckoutCart>("/cart/claim", {method:"POST"}),
+      authRequest<AuthUser>("/account/profile"),
+      authRequest<{items:Array<{recipient_name:string;phone:string;line1:string;line2:string;city:string;postcode:string;is_default:boolean}>}>("/account/addresses"),
+    ]).then(([claimedCart, profile, addresses]) => {
+      setCart(claimedCart);
+      const address = addresses.items.find((item) => item.is_default) ?? addresses.items[0];
+      setCustomer({ name: address?.recipient_name ?? profile.full_name, email: profile.email, phone: address?.phone ?? profile.mobile ?? "", address: address ? [address.line1,address.line2].filter(Boolean).join(", ") : "", city: address?.city ?? "", postcode: address?.postcode ?? "" });
+    }).catch(reason => setError((reason as Error).message));
+  }, []);
   function update(key:keyof typeof customer, value:string) { setCustomer(current => ({...current, [key]:value})); }
   function addressSubmit(event:FormEvent) { event.preventDefault(); setStep(1); }
   async function createOrder() {

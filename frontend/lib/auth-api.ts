@@ -10,6 +10,10 @@ export type AuthUser = {
   mobile: string | null;
 };
 
+export class ApiError extends Error {
+  constructor(message: string, public status: number) { super(message); }
+}
+
 export async function authRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const csrf = typeof window === "undefined" ? "" : sessionStorage.getItem(csrfKey) ?? "";
   const response = await fetch(`${api}${path}`, {
@@ -23,7 +27,7 @@ export async function authRequest<T>(path: string, init: RequestInit = {}): Prom
   });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new Error(body.error?.message ?? "Request failed");
+    throw new ApiError(body.error?.message ?? "Request failed", response.status);
   }
   if (response.status === 204) return undefined as T;
   const body = await response.json();

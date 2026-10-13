@@ -25,4 +25,12 @@ describe("storefront state", () => {
 
     assert.deepEqual(state.filterWishlistProducts(products, ["p3", "missing", "p1"]), [products[2], products[0]]);
   });
+
+  it("keeps saved design and customization data in quantity updates", async () => {
+    const cart = await import("../lib/cart-state").catch(() => null);
+    assert.ok(cart, "cart state module should exist");
+    assert.deepEqual(cart.cartUpdatePayload({ product_id: "p1", variant_id: "v1", saved_design_id: "d1", customization: { text: "Hi" } }, 3), {
+      product_id: "p1", variant_id: "v1", saved_design_id: "d1", customization: { text: "Hi" }, quantity: 3,
+    });
+  });
 });
