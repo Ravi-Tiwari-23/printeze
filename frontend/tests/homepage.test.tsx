@@ -18,12 +18,12 @@ describe("reference homepage", () => {
     const html = renderToStaticMarkup(<HomePage products={products} categories={categories} collections={[]} solutions={[]}/>);
 
     assert.match(html, /Your Ideas/);
-    assert.match(html, /Our Prints/);
-    assert.match(html, /Personalised T-shirts, mugs, gifts, ID cards, corporate merchandise and more/);
-    assert.match(html, /Start Customising/);
-    assert.match(html, /Shop All Products/);
-    assert.match(html, /href="\/category\/apparel"/);
-    assert.match(html, /Bestselling Custom Products/);
+    assert.match(html, /Our Print\./);
+    assert.match(html, /Personalized products for individuals, schools, colleges/);
+    assert.match(html, /Start Customizing/);
+    assert.match(html, /Bulk Enquiry/);
+    assert.match(html, /href="\/custom-t-shirts"/);
+    assert.match(html, /Popular Products/);
     assert.match(html, /Bulk Order Solutions/);
     assert.match(html, /Design Your Own/);
     assert.match(html, /Frequently Asked Questions/);

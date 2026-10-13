@@ -1,27 +1,31 @@
 import Link from "next/link";
-import { ProductImage } from "@/components/product-image";
+import { BookOpen, Boxes, ContactRound, Gift, Lightbulb, Coffee, Shirt, Smile, Image as ImageIcon } from "lucide-react";
 import type { Category, Product } from "@/lib/types";
 
-export function CategoryShortcuts({ categories, products }: { categories: Category[]; products: Product[] }) {
-  const preferred = ["t-shirts", "hoodies", "ceramic-mugs", "headwear", "id-cards", "pamphlets", "business-cards", "photo-gifts", "keychains", "pendants", "cushions", "corporate-welcome-kits"];
-  const representativeCategory: Record<string, string> = {
-    "t-shirts": "apparel", hoodies: "apparel", "ceramic-mugs": "drinkware", headwear: "headwear",
-    "id-cards": "id-cards", pamphlets: "marketing-print", "business-cards": "print", "photo-gifts": "gifts",
-    keychains: "gifts", pendants: "gifts", cushions: "gifts", "corporate-welcome-kits": "bulk",
-  };
-  const active = categories
-    .filter((category) => category.active !== false)
-    .sort((a, b) => {
-      const aPreferred = preferred.indexOf(a.slug);
-      const bPreferred = preferred.indexOf(b.slug);
-      if (aPreferred >= 0 || bPreferred >= 0) return (aPreferred < 0 ? preferred.length : aPreferred) - (bPreferred < 0 ? preferred.length : bPreferred);
-      return (a.sort_order ?? 0) - (b.sort_order ?? 0);
-    })
-    .slice(0, 12);
+// Short labels describe configured catalogue families, never invented products.
+function CapIcon() { return <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 29v-8a14 14 0 0 1 28 0v8M9 29c9-4 19-4 28 0l7 7c-12 4-25 0-35-7ZM23 7v19"/><path d="M9 29 4 33l9 2"/></svg>; }
+const shortcuts = [
+  { slugs: ["t-shirts", "apparel"], label: "T-Shirts", icon: Shirt, href: "/custom-t-shirts" },
+  { slugs: ["ceramic-mugs", "drinkware"], label: "Mugs", icon: Coffee, href: "/personalised-mugs" },
+  { slugs: ["headwear"], label: "Caps", icon: CapIcon, href: "/custom-caps" },
+  { slugs: ["id-cards", "identification-products"], label: "ID Cards", icon: ContactRound, href: "/id-card-printing" },
+  { slugs: ["posters", "marketing-print"], label: "Posters & Print", icon: ImageIcon, href: "/category/marketing-print" },
+  { slugs: ["magazines", "print"], label: "Magazines", icon: BookOpen, href: "/magazine-printing" },
+  { slugs: ["stickers"], label: "Stickers", icon: Smile, href: "/category/stickers" },
+  { slugs: ["gifts", "personalized-gifts"], label: "Gift Items", icon: Gift, href: "/personalised-gifts" },
+  { slugs: ["bulk", "corporate-institutional"], label: "Bulk Orders", icon: Boxes, href: "/bulk" },
+];
+
+export function CategoryShortcuts({ categories }: { categories: Category[]; products: Product[] }) {
+  const active = categories.filter(category => category.active !== false);
   if (!active.length) return <div className="empty-state">Categories are being prepared. Please check back soon.</div>;
 
-  return <div className="category-shortcuts" data-mobile-scroll="categories" aria-label="Product categories">{active.map((category) => {
-    const representative = products.find((product) => product.category_slug === (representativeCategory[category.slug] ?? category.slug) || product.category_name === category.name);
-    return <Link href={`/category/${category.slug}`} key={category.id}><span className="category-shortcut-image"><ProductImage src={category.image_url ?? representative?.media[0]?.url} alt={`${category.name} category`} crop={representative?.media[0]?.crop} sizes="110px"/></span><strong>{category.name}</strong></Link>;
-  })}</div>;
+  const selected = shortcuts.flatMap(shortcut => {
+    const category = shortcut.slugs.map(slug => active.find(item => item.slug === slug)).find(Boolean);
+    return category ? [{ ...shortcut, category }] : [];
+  });
+  return <div className="category-shortcuts" data-mobile-scroll="categories" aria-label="Product categories">
+    {selected.length ? selected.map(({ category, label, icon: Icon, href }) => <Link prefetch={false} href={href} key={category.id}><span className="category-shortcut-image"><Icon aria-hidden="true"/></span><strong>{label}</strong></Link>) : active.slice(0, 9).map(category => <Link prefetch={false} href={`/category/${category.slug}`} key={category.id}><span className="category-shortcut-image"><Gift aria-hidden="true"/></span><strong>{category.name}</strong></Link>)}
+    <Link prefetch={false} href="/#personalize"><span className="category-shortcut-image"><Lightbulb aria-hidden="true"/></span><strong>Design With Us</strong></Link>
+  </div>;
 }

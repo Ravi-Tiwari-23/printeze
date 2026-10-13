@@ -11,5 +11,16 @@ describe("marketplace product detail", () => {
     const html = renderToStaticMarkup(<MarketplaceProductDetail product={product} related={[{ ...product, id: "p2", slug: "polo", name: "Polo" }]} />);
     for (const text of ["Jaipur Prints", "Back", "Navy / M / Cotton", "Delivery PIN code", "Customise this product", "Request bulk quote", "Quantity pricing", "Specifications", "No verified reviews yet", "Customer questions", "Related products"]) assert.match(html, new RegExp(text));
     assert.match(html, /products\/team-shirt\/customize/);
+    assert.match(html, /customize\?variant=v1/);
+  });
+  it("crops catalogue sheets in the gallery and uses an honest missing-photo state", () => {
+    const crop = { x: .25, y: .25, width: .25, height: .25 };
+    const html = renderToStaticMarkup(<MarketplaceProductDetail product={{ ...product, mockups: [], media: [{url:"/images/products/catalog-sheet-core.png",alt:"Team shirt",role:"Front",crop}] }}/>);
+    assert.match(html, /catalogue-image-frame/);
+    assert.match(html, /scale\(4, /);
+    assert.match(html, /translate\(-25%, /);
+    const missing = renderToStaticMarkup(<MarketplaceProductDetail product={{...product,mockups:[],media:[]}}/>);
+    assert.match(missing, /Team shirt image unavailable/);
+    assert.doesNotMatch(missing, /catalog-sheet-core/);
   });
 });

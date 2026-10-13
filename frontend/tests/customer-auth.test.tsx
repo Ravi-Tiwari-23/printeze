@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { customerAuthPayload } from "../lib/auth-api";
 import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import React from "react";
@@ -6,6 +7,14 @@ import React from "react";
 import { CustomerAuth } from "@/components/account/customer-auth";
 
 describe("customer authentication", () => {
+  it("sends registration consent as the boolean required by the API", () => {
+    const form = new FormData();
+    form.set("email", "customer@example.com"); form.set("accept_terms", "true");
+    assert.equal(customerAuthPayload(form, true).accept_terms, true);
+    form.delete("accept_terms");
+    assert.equal(customerAuthPayload(form, true).accept_terms, false);
+    assert.deepEqual(customerAuthPayload(form, false), {email:"customer@example.com"});
+  });
   it("asks only for the required simple registration fields", () => {
     const html = renderToStaticMarkup(<CustomerAuth mode="register" />);
 

@@ -7,9 +7,10 @@ import { SellerShell } from "../components/seller/seller-shell";
 describe("seller dashboard", () => {
   it("renders the full seller navigation shell", () => {
     const html = renderToStaticMarkup(<SellerShell><p>Workspace</p></SellerShell>);
-    for (const label of ["Overview", "Products", "Add product", "Orders", "Print jobs", "Categories", "Storefront", "Settings"]) {
+    for (const label of ["Overview", "Products", "Add product", "Orders", "Print jobs", "Categories"]) {
       assert.match(html, new RegExp(label));
     }
+    assert.doesNotMatch(html, /href="\/seller\/(storefront|settings)"/);
   });
 
   it("renders supplied live metrics and a useful empty state", () => {

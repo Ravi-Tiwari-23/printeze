@@ -232,9 +232,15 @@ Pop-Location
 npm run lint --prefix frontend
 npm test --prefix frontend
 npm run build --prefix frontend
+npm run test:e2e --prefix frontend
 ```
 
 GitHub Actions runs equivalent backend and frontend checks on pull requests targeting `main` and pushes to `main`. Pushes to `prod` run checks, build the frontend on the GitHub runner, and deploy the prebuilt runtime over SSH. See [production deployment setup](deploy/README.md) for secrets and systemd services.
+
+The storefront browser checks require both local services and Playwright Chromium
+(`npx playwright install chromium` from `frontend`). They exercise local customer,
+wishlist, saved-design and cart flows and save screenshots under `.dev/browser`.
+See [reference UI verification](docs/frontend-ui-verification.md) for details.
 
 ## Current scope
 

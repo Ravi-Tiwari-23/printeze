@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { authRequest, clearCsrf } from "@/lib/auth-api";
+import { authRequest, clearCsrf, customerAuthPayload } from "@/lib/auth-api";
 import { syncGuestWishlist } from "@/lib/wishlist-api";
 
 type Mode = "login" | "register" | "dashboard";
@@ -15,7 +15,7 @@ export function CustomerAuth({ mode }: { mode: Mode }) {
     event.preventDefault();
     setBusy(true);
     setMessage("");
-    const data = Object.fromEntries(new FormData(event.currentTarget));
+    const data = customerAuthPayload(new FormData(event.currentTarget), mode === "register");
     try {
       await authRequest(`/auth/customer/${mode}`, { method: "POST", body: JSON.stringify(data) });
       await syncGuestWishlist();
@@ -38,7 +38,7 @@ export function CustomerAuth({ mode }: { mode: Mode }) {
   }
 
   if (mode === "dashboard") {
-    return <div className="account-route-card"><span className="kicker">Customer account</span><h1>Your customer dashboard</h1><nav className="dashboard-link-grid" aria-label="Customer dashboard"><Link href="/account">Profile details</Link><Link href="/account">Saved addresses</Link><Link href="/orders">My orders</Link><Link href="/shop">My custom designs</Link><Link href="/wishlist">Wishlist</Link><Link href="/orders">Order tracking</Link><Link href="/account">Change password</Link><button type="button" onClick={() => void logout()}>Logout</button></nav>{message && <p role="alert" className="form-error">{message}</p>}</div>;
+    return <div className="account-route-card"><span className="kicker">Customer account</span><h1>Your customer dashboard</h1><nav className="dashboard-link-grid" aria-label="Customer dashboard"><Link href="/account/dashboard#profile">Profile details</Link><Link href="/account/dashboard#addresses">Saved addresses</Link><Link href="/account/orders">My orders</Link><Link href="/account/designs">My custom designs</Link><Link href="/wishlist">Wishlist</Link><Link href="/account/orders">Order tracking</Link><Link href="/account/change-password">Change password</Link><button type="button" onClick={() => void logout()}>Logout</button></nav>{message && <p role="alert" className="form-error">{message}</p>}</div>;
   }
 
   const register = mode === "register";
