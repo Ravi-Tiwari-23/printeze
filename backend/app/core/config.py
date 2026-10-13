@@ -2,6 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -9,7 +10,12 @@ PROJECT_ROOT = BACKEND_DIR.parent
 
 
 class Settings(BaseSettings):
-    app_env: str = "development"
+    app_env: Literal["development", "test", "production"] = "development"
+
+    @field_validator("app_env", mode="before")
+    @classmethod
+    def normalize_environment(cls, value):
+        return value.strip().lower() if isinstance(value,str) else value
     database_url: str = f"sqlite:///{(BACKEND_DIR / 'data' / 'printeze_shop.db').as_posix()}"
     frontend_origin: str = "http://localhost:3000"
     secret_key: str = "local-only-change-before-deployment"
@@ -23,13 +29,14 @@ class Settings(BaseSettings):
     razorpay_webhook_secret: str | None = None
     admin_api_key: str = "local-development-admin"
     smtp_host: str | None = None
+    support_email: str = "support@printezy.shop"
     smtp_port: int = 587
     smtp_username: str | None = None
     smtp_password: str | None = None
-    smtp_from_email: str = "no-reply@printeze.shop"
+    smtp_from_email: str = "support@printezy.shop"
     smtp_from_name: str = "Printezy.shop"
     smtp_use_tls: bool = True
-    admin_notification_email: str = "admin@printeze.shop"
+    admin_notification_email: str = "support@printezy.shop"
 
     model_config = SettingsConfigDict(env_file=PROJECT_ROOT / ".env", extra="ignore")
 

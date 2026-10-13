@@ -18,7 +18,7 @@ export function NotificationCenter({ initialItems }: { initialItems?: Notificati
   }, [initialItems]);
   async function markRead(item: NotificationItem) {
     if (item.read) return;
-    const response = await fetch(`${apiUrl}/notifications/${item.id}/read`, { method: "POST", credentials: "include", headers: { "X-CSRF-Token": sessionStorage.getItem("printeze_csrf") ?? "" } });
+    const response = await fetch(`${apiUrl}/notifications/${item.id}/read`, { method: "POST", credentials: "include", headers: { "X-CSRF-Token": sessionStorage.getItem("printeze-csrf") ?? "" } });
     if (response.ok) setItems(current => current.map(value => value.id === item.id ? { ...value, read: true } : value));
   }
   const unread = items.filter(item => !item.read).length;

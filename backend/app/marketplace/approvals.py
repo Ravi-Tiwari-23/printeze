@@ -6,8 +6,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.catalog.admin import require_admin
+from app.core.config import settings
 from app.core.database import get_db
 from app.models import AuditEvent, Notification, SellerCategory, SellerProfile, User
+from app.notifications.outbox import enqueue_email
 
 router = APIRouter(prefix="/admin/sellers", tags=["seller-approvals"], dependencies=[Depends(require_admin)])
 
@@ -33,6 +35,10 @@ def response(db: Session, user: User, profile: SellerProfile) -> dict:
 
 
 def record(db: Session, user: User, action: str, reason: str = "") -> None:
+    if action in {"SELLER_APPROVED", "SELLER_REJECTED"}:
+        enqueue_email(db, action.lower(), user.email,
+                      {"name":user.seller_profile.owner_name,"reason":reason or "Your seller application has been approved.","action_url":f"{settings.frontend_origin}/seller/dashboard"},
+                      f"seller-decision:{user.id}:{action}")
     db.add(AuditEvent(actor_type="ADMIN", actor_id=db.info.get("admin_actor_id", "api-key"), action=action,
                       subject_type="SELLER", subject_id=user.id, details={"reason": reason}))
     db.add(Notification(user_id=user.id, audience="SELLER", kind=action,

@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,6 +9,7 @@ from app.admin.router import auth_router as admin_auth_router
 from app.admin.router import router as admin_control_router
 from app.auth.customer import router as customer_auth_router
 from app.auth.seller import router as seller_auth_router
+from app.auth.session import router as session_router
 from app.auth.tokens import router as account_token_router
 from app.catalog.admin import router as admin_router
 from app.catalog.cart import router as cart_router
@@ -40,8 +43,21 @@ from app.marketplace.storefronts import router as storefronts_router
 from app.marketplace.templates import admin_router as print_area_admin_router
 from app.marketplace.templates import seller_router as print_area_template_router
 from app.notifications.events import router as notifications_router
+from app.support.router import router as support_router
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    if settings.app_env == "production":
+        from app.core.readiness import production_issues
+        issues=production_issues(settings)
+        if issues:
+            raise RuntimeError("Production configuration incomplete: " + "; ".join(issues))
+    yield
+
 
 app = FastAPI(
+    lifespan=lifespan,
     title="Printezy.shop API",
     version="0.1.0",
     docs_url="/docs" if settings.app_env != "production" else None,
@@ -52,7 +68,7 @@ app.add_middleware(
     allow_origins=[settings.frontend_origin],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allow_headers=["Content-Type", "X-CSRF-Token", "X-Admin-Key", "X-Cart-Token"],
+    allow_headers=["Content-Type", "X-CSRF-Token", "X-CSRF-Bootstrap", "X-Admin-Key", "X-Cart-Token"],
 )
 app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(admin_auth_router, prefix="/api/v1")
@@ -65,6 +81,7 @@ app.include_router(product_admin_router, prefix="/api/v1")
 app.include_router(cart_router, prefix="/api/v1")
 app.include_router(media_router, prefix="/api/v1")
 app.include_router(customer_auth_router, prefix="/api/v1")
+app.include_router(session_router, prefix="/api/v1")
 app.include_router(seller_auth_router, prefix="/api/v1")
 app.include_router(account_token_router, prefix="/api/v1")
 app.include_router(customer_account_router, prefix="/api/v1")
@@ -89,7 +106,23 @@ app.include_router(seller_print_jobs_router, prefix="/api/v1")
 app.include_router(seller_orders_router, prefix="/api/v1")
 app.include_router(seller_approvals_router, prefix="/api/v1")
 app.include_router(notifications_router, prefix="/api/v1")
+app.include_router(support_router, prefix="/api/v1")
 app.include_router(storefronts_router, prefix="/api/v1")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    origin=request.headers.get("origin")
+    if request.method not in {"GET","HEAD","OPTIONS"} and origin and origin.rstrip("/")!=settings.frontend_origin.rstrip("/"):
+        return JSONResponse(status_code=403,content={"error":{"code":"ORIGIN_REJECTED","message":"Request origin is not permitted."}})
+    response=await call_next(request)
+    response.headers["X-Content-Type-Options"]="nosniff"
+    response.headers["Referrer-Policy"]="no-referrer"
+    if request.url.path.startswith(("/api/v1/support","/api/v1/admin","/api/v1/auth","/api/v1/customer","/api/v1/notifications")):
+        response.headers["Cache-Control"]="private, no-store"
+    if settings.app_env=="production":
+        response.headers["Strict-Transport-Security"]="max-age=31536000; includeSubDomains"
+    return response
 
 
 @app.exception_handler(HTTPException)

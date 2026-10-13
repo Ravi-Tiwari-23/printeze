@@ -73,4 +73,4 @@ def test_worker_records_retry_without_losing_delivery(monkeypatch) -> None:
         if next_attempt.tzinfo is None:
             next_attempt = next_attempt.replace(tzinfo=UTC)
         assert next_attempt > datetime.now(UTC)
-        assert "smtp unavailable" in delivery.last_error
+        assert delivery.last_error == "OSError"

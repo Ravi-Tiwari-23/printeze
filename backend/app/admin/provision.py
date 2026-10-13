@@ -7,7 +7,7 @@ from app.core.database import SessionLocal
 
 
 def main():
-    if settings.app_env == "production" and settings.secret_key == "local-only-change-before-deployment":
+    if settings.app_env == "production" and (len(settings.secret_key)<40 or settings.secret_key.startswith("local-")):
         raise SystemExit("Configure a strong SECRET_KEY first.")
     email = input("Super Admin email: ").strip()
     from pydantic import EmailStr, TypeAdapter

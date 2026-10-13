@@ -1,11 +1,13 @@
 import argparse
 import smtplib
+import ssl
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from email.message import EmailMessage
 
-from sqlalchemy import select
+from cryptography.fernet import InvalidToken
+from sqlalchemy import select, update
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import settings
@@ -28,11 +30,13 @@ def send_email(delivery: EmailDelivery) -> None:
     message["Subject"] = rendered.subject
     message["From"] = f"{settings.smtp_from_name} <{settings.smtp_from_email}>"
     message["To"] = delivery.recipient
+    message["Reply-To"] = settings.support_email
+    message["Message-ID"] = f"<{delivery.id}@printezy.shop>"
     message.set_content(rendered.text)
     message.add_alternative(rendered.html, subtype="html")
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=20) as smtp:
         if settings.smtp_use_tls:
-            smtp.starttls()
+            smtp.starttls(context=ssl.create_default_context())
         if settings.smtp_username:
             smtp.login(settings.smtp_username, settings.smtp_password or "")
         smtp.send_message(message)
@@ -57,20 +61,36 @@ def deliver_due_email_ids(
     sent = 0
     failed = 0
     for delivery_id in ids:
+        # Commit an atomic claim before contacting SMTP. A crashed SENDING delivery
+        # needs operator reconciliation, not automatic resend (SMTP has no idempotency API).
+        with session_factory.begin() as db:
+            claimed = db.execute(update(EmailDelivery).where(
+                EmailDelivery.id == delivery_id,
+                EmailDelivery.status.in_(["PENDING", "RETRY"]),
+                EmailDelivery.next_attempt_at <= now,
+            ).values(status="SENDING", attempts=EmailDelivery.attempts + 1))
+            if claimed.rowcount != 1:
+                continue
         with session_factory.begin() as db:
             delivery = db.get(EmailDelivery, delivery_id)
-            if delivery is None or delivery.status not in {"PENDING", "RETRY"}:
+            if delivery is None or delivery.status != "SENDING":
                 continue
             try:
                 send_email(delivery)
-            except OSError as exc:
-                delivery.attempts += 1
-                delivery.status = "RETRY"
-                delivery.last_error = str(exc)[:2000]
+            except (smtplib.SMTPServerDisconnected, TimeoutError) as exc:
+                delivery.status = "UNCERTAIN"
+                delivery.last_error = type(exc).__name__
+                failed += 1
+            except InvalidToken:
+                delivery.status = "FAILED"
+                delivery.last_error = "InvalidEncryptedPayload"
+                failed += 1
+            except (OSError, ValueError) as exc:
+                delivery.status = "RETRY" if delivery.attempts < 8 else "FAILED"
+                delivery.last_error = type(exc).__name__
                 delivery.next_attempt_at = now + timedelta(minutes=min(60, 2 ** delivery.attempts))
                 failed += 1
             else:
-                delivery.attempts += 1
                 delivery.status = "SENT"
                 delivery.sent_at = now
                 delivery.last_error = ""

@@ -24,7 +24,17 @@ def _wrap(title: str, body_html: str, body_text: str) -> RenderedEmail:
 
 
 def render_email(template: str, payload: dict) -> RenderedEmail:
+    if template in {"support_acknowledgement", "support_reply", "support_resolved", "support_escalated"}:
+        titles = {"support_acknowledgement":"Support request received", "support_reply":"New support reply", "support_resolved":"Support request resolved", "support_escalated":"Support request escalated"}
+        reference = escape(str(payload["reference"]))
+        url = escape(str(payload["action_url"]), quote=True)
+        return _wrap(titles[template], f"<p>{titles[template]}: {reference}</p><p><a href='{url}'>Open secure support history</a></p>", f"{titles[template]}: {payload['reference']}\nOpen secure support history: {payload['action_url']}")
     name = escape(str(payload.get("name", "Customer")))
+    if template in {"seller_approved", "seller_rejected", "admin_seller_application"}:
+        title = {"seller_approved":"Seller application approved", "seller_rejected":"Seller application rejected", "admin_seller_application":"New seller application"}[template]
+        reason = escape(str(payload.get("reason", "View the secure dashboard for details.")))
+        url = escape(str(payload["action_url"]), quote=True)
+        return _wrap(title, f"<p>Dear {name},</p><p>{reason}</p><p><a href='{url}'>Open dashboard</a></p>", f"{title}\n{payload.get('reason', '')}\n{payload['action_url']}")
     if template == "staff_invitation":
         url = escape(str(payload["action_url"]), quote=True)
         role = escape(str(payload["role"]).replace("_", " "))
