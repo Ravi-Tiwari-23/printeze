@@ -3,6 +3,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { AnnouncementBar } from "@/components/home/announcement-bar";
+import { SupportLauncher } from "@/components/support/launcher";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://printezy.shop"),
@@ -12,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><AnnouncementBar/><SiteHeader />{children}<SiteFooter /></body></html>;
+  return <html lang="en"><body><AnnouncementBar/><SiteHeader />{children}<SiteFooter /><SupportLauncher/></body></html>;
 }

@@ -40,6 +40,13 @@ from app.models.marketplace import (
 )
 from app.models.notifications import EmailDelivery, OneTimeToken
 from app.models.staff import RefundAuthorization, StaffInvitation, StaffProfile, StaffSession
+from app.models.support import (
+    SupportAgent,
+    SupportAttachment,
+    SupportConversation,
+    SupportMessage,
+    SupportReply,
+)
 
 __all__ = [
     "ArtworkAsset",
@@ -84,6 +91,11 @@ __all__ = [
     "StaffInvitation",
     "StaffProfile",
     "StaffSession",
+    "SupportAgent",
+    "SupportAttachment",
+    "SupportConversation",
+    "SupportMessage",
+    "SupportReply",
     "User",
     "WishlistItem",
 ]

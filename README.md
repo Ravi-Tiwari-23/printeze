@@ -162,8 +162,9 @@ Use `--once` for a single queue-processing pass in a scheduled job or deployment
 - [x] Server-side role permissions, staff invitations, and audit records.
 - [x] Seller decisions, catalogue moderation, print templates, marketplace orders, payment records, reports, and service settings.
 - [x] Refund request and Super Admin authorization records; provider settlement remains a separate action.
-- [ ] Phase 5: live support queues and tickets.
-- [ ] Phase 6: final notification and production verification.
+- [x] Phase 5: persistent support chat, staff queues and ticket workflow.
+- [x] Phase 6: notification hardening, local security checks and automated verification.
+- [ ] External production acceptance: configure and validate live services before deployment.
 
 Apply migrations and provision the first Super Admin interactively:
 
@@ -177,7 +178,49 @@ The command prompts for email and password, and prints a one-time authenticator 
 
 Staff MFA secrets and invitation email payloads use the existing `SECRET_KEY` encryption; configure a strong stable secret before production provisioning. Changing it without migrating encrypted records invalidates authenticator secrets and queued email payloads. Staff sessions last 12 hours and require both password and a fresh authenticator code. Permission changes revoke existing sessions.
 
-The old admin API key is accepted only in development for local tools and legacy tests, and never overrides staff-session permissions. Production rejects API-key authentication. `/admin/catalogue` uses staff sessions to access existing catalogue tools. Support activity displays its Phase 5 availability accurately. Refund authorization does not claim payment settlement or modify paid orders; complete approved refunds through the payment provider. No production refund or SMTP transaction was performed during implementation.
+The old admin API key is accepted only in development for local tools and legacy tests, and never overrides staff-session permissions. Production rejects API-key authentication. `/admin/catalogue` uses staff sessions to access existing catalogue tools. `/support/dashboard` provides support activity. Refund authorization does not claim payment settlement or modify paid orders; complete approved refunds through the payment provider. No production refund or SMTP transaction was performed during implementation.
+
+### Phases 5–6 — Support and release readiness
+
+Customer entry: `/help` and `/support/chat`. Staff entry: `/support/login` and `/support/dashboard`. Invite Support Agents/Managers through Admin → Staff; MFA is required and there is no public staff signup. Customers must sign in to protect conversation ownership. Offline conversations become tickets automatically; acknowledgements enter the encrypted email outbox, not a simulated delivered state.
+
+Chat uses authenticated three-second polling with automatic reconnection, persistent messages, timestamps, read receipts, typing and private PNG/JPEG/PDF attachments (20 MB maximum). Staff presence expires after 60 seconds without a heartbeat. Agents explicitly select availability; working hours are informational, not an automatic scheduler. Only the assigned agent or a support manager can read/reply to a conversation. Unassigned queue summaries are visible to support staff; claiming is atomic. Internal notes and their attachments are never exposed to customers. Managers can assign, reopen and view actual status totals; agents can categorize, prioritize, escalate and resolve tickets. Saved replies are private to each agent. Long queues show the newest 200 conversations and history displays the latest 500 messages; older records remain in the database.
+
+Run locally (separate PowerShell terminals for API, frontend and optional email worker):
+
+```powershell
+Set-Location D:\printeze-shop\backend
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+
+```powershell
+Set-Location D:\printeze-shop\frontend
+npm run dev
+```
+
+```powershell
+Set-Location D:\printeze-shop\backend
+# Optional development demo; never allowed in production. Does not send email.
+.\.venv\Scripts\python.exe -m app.support.seed
+# Run only after configuring your intended SMTP recipient/delivery environment.
+.\.venv\Scripts\python.exe -m app.notifications.worker --interval 15
+# Non-network configuration validation; exits 1 until production settings are complete.
+.\.venv\Scripts\python.exe -m app.core.readiness
+```
+
+The demo customer is `support-demo@example.com` / `LocalSupportDemo2026!`, development-only. It creates clearly labelled conversations without reviews, orders, payments or staff credentials. The existing `python seed.py` supplies development products, sellers, variants, templates and tiers.
+
+Release checklist (no automatic deployment):
+
+- Configure `APP_ENV=production`, an exact HTTPS `FRONTEND_ORIGIN`, PostgreSQL `DATABASE_URL`, and a unique random `SECRET_KEY` (40+ characters; retain it securely for encrypted data).
+- Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_USE_TLS=true`, `SUPPORT_EMAIL`, and `ADMIN_NOTIFICATION_EMAIL`. Verify the `printezy.shop` sending domain, SPF/DKIM/DMARC and actual inbox delivery. No secrets belong in Git.
+- Configure distinct public/private S3 buckets, least-privilege IAM, private access and lifecycle/retention rules. Uploaded support files are private and downloaded as attachments; deploy a malware scanning/quarantine policy before accepting untrusted production files at scale.
+- Configure live Razorpay keys and webhook secret; validate captured-payment signatures, retry/idempotency and a real controlled end-to-end order. Never rely on the frontend payment callback alone.
+- Apply migrations, provision the first administrator, verify MFA and invited role boundaries, run the outbox worker under a service supervisor, and test TLS/CORS/session behavior on the actual domains. API production startup refuses incomplete configuration.
+- Configure reverse-proxy/distributed rate limits (application counters are per-process), request-size limits, backups with a tested restore, HTTPS/HSTS, log retention, monitoring and alerts for failed/stalled deliveries and production exceptions.
+- The outbox atomically claims work to prevent concurrent duplicate delivery and uses stable Message-ID values. SMTP cannot guarantee exactly-once delivery after connection loss. Inspect `SENDING`/`UNCERTAIN`/`FAILED` deliveries and provider logs before manually requeueing; do not blindly reset them. Retries stop after eight failed attempts. Error records exclude SMTP exception text to avoid leaking credentials.
+- Complete browser/device and accessibility acceptance on mobile/tablet/desktop, live SMTP and provider checks. Local tests do not certify external infrastructure. Do not run development seeders against a production database.
 
 Manual validation commands, when needed:
 

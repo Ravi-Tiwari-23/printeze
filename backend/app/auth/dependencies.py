@@ -1,3 +1,4 @@
+import hashlib
 import hmac
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -7,11 +8,16 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.auth.security import random_token, token_digest
+from app.core.config import settings
 from app.core.database import get_db
 from app.models.identity import AuthSession, User
 
 SESSION_COOKIE = "printeze_session"
 SESSION_LIFETIME = timedelta(days=30)
+
+
+def session_csrf(token: str) -> str:
+    return hmac.new(settings.secret_key.encode(), f"csrf:{token}".encode(), hashlib.sha256).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -23,7 +29,7 @@ class SessionGrant:
 
 def issue_session(db: Session, user: User, request: Request) -> SessionGrant:
     token = random_token()
-    csrf_token = random_token()
+    csrf_token = session_csrf(token)
     session = AuthSession(
         user_id=user.id,
         token_digest=token_digest(token),

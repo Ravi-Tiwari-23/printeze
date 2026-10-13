@@ -270,7 +270,7 @@ def configured_services(user=Depends(require_permission("settings"))):
 
 @router.get("/support")
 def support_status(user=Depends(require_permission("support"))):
-    return {"available":False,"message":"Support queues and tickets are scheduled for Phase 5."}
+    return {"available":True,"message":"Open the support workspace for live queues, tickets and staff activity.","url":"/support/dashboard"}
 
 
 class RefundInput(BaseModel):

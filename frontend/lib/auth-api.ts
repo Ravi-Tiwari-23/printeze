@@ -15,7 +15,12 @@ export class ApiError extends Error {
 }
 
 export async function authRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const csrf = typeof window === "undefined" ? "" : sessionStorage.getItem(csrfKey) ?? "";
+  let csrf = typeof window === "undefined" ? "" : sessionStorage.getItem(csrfKey) ?? "";
+  const mutation = !["GET","HEAD"].includes((init.method ?? "GET").toUpperCase());
+  if (!csrf && mutation && typeof window !== "undefined") {
+    const bootstrap = await fetch(`${api}/auth/session/csrf`, {credentials:"include",headers:{"X-CSRF-Bootstrap":"1"}});
+    if (bootstrap.ok) { const data=await bootstrap.json(); csrf=data.csrf_token; sessionStorage.setItem(csrfKey,csrf); }
+  }
   const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
   const response = await fetch(`${api}${path}`, {
     ...init,
