@@ -15,6 +15,8 @@ from app.catalog.product_admin import router as product_admin_router
 from app.catalog.quotes import router as quotes_router
 from app.catalog.router import router as catalog_router
 from app.core.config import settings
+from app.customer.engagement import router as product_engagement_router
+from app.customer.router import router as customer_account_router
 from app.customization.designs import router as saved_designs_router
 from app.customization.uploads import admin_router as artwork_admin_router
 from app.customization.uploads import router as artwork_router
@@ -60,6 +62,8 @@ app.include_router(media_router, prefix="/api/v1")
 app.include_router(customer_auth_router, prefix="/api/v1")
 app.include_router(seller_auth_router, prefix="/api/v1")
 app.include_router(account_token_router, prefix="/api/v1")
+app.include_router(customer_account_router, prefix="/api/v1")
+app.include_router(product_engagement_router, prefix="/api/v1")
 app.include_router(seller_categories_router, prefix="/api/v1")
 app.include_router(seller_dashboard_router, prefix="/api/v1")
 app.include_router(seller_products_router, prefix="/api/v1")

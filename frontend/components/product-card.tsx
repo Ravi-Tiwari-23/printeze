@@ -4,11 +4,11 @@ import {Heart,ArrowUpRight} from "lucide-react";
 import {useEffect,useState} from "react";
 import {ProductImage} from "@/components/product-image";
 import type {Product} from "@/lib/types";
-import {readAnonymousWishlist,WISHLIST_STORAGE_KEY,WISHLIST_UPDATED_EVENT} from "@/lib/storefront-state";
+import {getWishlistSnapshot,toggleWishlist} from "@/lib/wishlist-api";
 export function ProductCard({product}:{product:Product;index?:number}) {
  const [saved,setSaved]=useState(false);
- useEffect(()=>{setSaved(readAnonymousWishlist(localStorage).includes(product.id));},[product.id]);
- function favourite(){const ids=readAnonymousWishlist(localStorage);localStorage.setItem(WISHLIST_STORAGE_KEY,JSON.stringify(saved?ids.filter(id=>id!==product.id):[...ids,product.id]));setSaved(!saved);window.dispatchEvent(new Event(WISHLIST_UPDATED_EVENT));}
+ useEffect(()=>{void getWishlistSnapshot().then(data=>setSaved(data.ids.includes(product.id))).catch(()=>undefined);},[product.id]);
+ function favourite(){void toggleWishlist(product.id,saved).then(setSaved).catch(()=>undefined);}
  const colours=[...new Set(product.variants?.filter(v=>v.active).map(v=>v.colour).filter(Boolean))];
  const compareAt=Number(product.compare_at_price??0),price=Number(product.starting_price),discount=compareAt>price?Math.round((1-price/compareAt)*100):0;
  const href=`/products/${product.slug}`;

@@ -17,11 +17,20 @@ from app.models.catalog import (
     ProductCollection,
     ProductImage,
     ProductMockup,
+    ProductQuestion,
+    ProductReview,
     ProductVariant,
 )
 from app.models.designs import ArtworkAsset, SavedDesign
 from app.models.fulfillment import PaymentEvent, PrintJob, PrintJobEvent, ProductionAsset
-from app.models.identity import AuthSession, CustomerProfile, SellerProfile, User
+from app.models.identity import (
+    AuthSession,
+    CustomerAddress,
+    CustomerProfile,
+    SellerProfile,
+    User,
+    WishlistItem,
+)
 from app.models.marketplace import (
     AuditEvent,
     Notification,
@@ -42,6 +51,7 @@ __all__ = [
     "Cart",
     "CartItem",
     "Category",
+    "CustomerAddress",
     "CustomerProfile",
     "DesignMessage",
     "DesignRequest",
@@ -61,6 +71,8 @@ __all__ = [
     "ProductCollection",
     "ProductImage",
     "ProductMockup",
+    "ProductQuestion",
+    "ProductReview",
     "ProductVariant",
     "ProductionAsset",
     "Promotion",
@@ -68,4 +80,5 @@ __all__ = [
     "SellerCategory",
     "SellerProfile",
     "User",
+    "WishlistItem",
 ]

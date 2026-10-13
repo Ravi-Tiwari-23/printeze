@@ -57,3 +57,9 @@ export type ProductMockup = {id:string;variant_id:string|null;view:string;colour
 export type PrintArea = {id?:string;name:string;code:string;description:string;view?:string;position:{left:number;top:number;width:number;height:number};physical_width?:number;physical_height?:number;unit?:string;target_dpi?:number;bleed?:number;safe_margin?:number;active:boolean};
 export type Category = {id:string;name:string;slug:string;description:string|null;parent_id:string|null;image_url:string|null;sort_order?:number;active?:boolean};
 export type ImageCrop = {x:number;y:number;width:number;height:number};
+export type ProductEngagement = {
+  average_rating: number | null;
+  review_count: number;
+  reviews: Array<{id:string;rating:number;title:string;body:string;verified_purchase:boolean;created_at:string}>;
+  questions: Array<{id:string;question:string;answer:string|null;created_at:string}>;
+};

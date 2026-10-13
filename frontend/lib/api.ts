@@ -1,4 +1,4 @@
-import type { BulkSolution, Category, Collection, Product } from "@/lib/types";
+import type { BulkSolution, Category, Collection, Product, ProductEngagement } from "@/lib/types";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
@@ -44,4 +44,12 @@ export async function getProduct(slug:string):Promise<Product|null> {
  if(response.status===404)return null;
  if(!response.ok)throw new Error("Catalogue temporarily unavailable");
  return response.json();
+}
+
+export async function getProductEngagement(slug:string):Promise<ProductEngagement> {
+ try {
+  const response=await fetch(`${apiUrl}/products/${encodeURIComponent(slug)}/engagement`,{cache:"no-store"});
+  if(response.ok)return response.json();
+ } catch { /* Render an honest empty state if engagement data is unavailable. */ }
+ return {average_rating:null,review_count:0,reviews:[],questions:[]};
 }

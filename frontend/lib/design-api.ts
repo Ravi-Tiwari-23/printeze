@@ -14,7 +14,7 @@ export async function loadDesign(id: string): Promise<DesignCore> {
   return saved.document;
 }
 
-export function listDesigns(): Promise<Array<{ id: string; name: string; version: number; updated_at: string }>> {
+export function listDesigns(): Promise<Array<{ id: string; name: string; product_id: string; product_slug: string | null; version: number; updated_at: string }>> {
   return request("/designs");
 }
 

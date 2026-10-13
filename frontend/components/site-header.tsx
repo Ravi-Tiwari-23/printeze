@@ -6,7 +6,8 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Headphones, Heart, Menu, Search, ShoppingCart, UserRound, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { primaryNavigation } from "@/lib/storefront-navigation";
-import { CART_UPDATED_EVENT, cartItemCount, readAnonymousWishlist, WISHLIST_UPDATED_EVENT } from "@/lib/storefront-state";
+import { CART_UPDATED_EVENT, cartItemCount, WISHLIST_UPDATED_EVENT } from "@/lib/storefront-state";
+import { getWishlistSnapshot } from "@/lib/wishlist-api";
 
 const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
@@ -17,7 +18,7 @@ export function SiteHeader() {
   const [cartCount, setCartCount] = useState(0);
 
   const refreshCounts = useCallback(async () => {
-    setWishlistCount(readAnonymousWishlist(localStorage).length);
+    try { setWishlistCount((await getWishlistSnapshot()).ids.length); } catch { /* Keep the last known count. */ }
     const token = localStorage.getItem("printeze-cart-token");
     if (!token) { setCartCount(0); return; }
     try {

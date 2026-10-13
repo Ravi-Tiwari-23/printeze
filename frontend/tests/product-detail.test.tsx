@@ -9,7 +9,7 @@ const product: Product = { id: "p1", slug: "team-shirt", name: "Team shirt", des
 describe("marketplace product detail", () => {
   it("shows seller, gallery, variants, pricing, delivery and purchase journeys", () => {
     const html = renderToStaticMarkup(<MarketplaceProductDetail product={product} related={[{ ...product, id: "p2", slug: "polo", name: "Polo" }]} />);
-    for (const text of ["Jaipur Prints", "Back", "Navy / M / Cotton", "Delivery PIN code", "Customise this product", "Request bulk quote", "Quantity pricing", "Related products"]) assert.match(html, new RegExp(text));
+    for (const text of ["Jaipur Prints", "Back", "Navy / M / Cotton", "Delivery PIN code", "Customise this product", "Request bulk quote", "Quantity pricing", "Specifications", "No verified reviews yet", "Customer questions", "Related products"]) assert.match(html, new RegExp(text));
     assert.match(html, /products\/team-shirt\/customize/);
   });
 });
