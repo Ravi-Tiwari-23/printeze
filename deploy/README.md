@@ -33,10 +33,15 @@ bash deploy/setup-server.sh /printeze-shop ec2-user
 ```
 
 Keep backend settings in `/printeze-shop/.env` with mode 600. Setup copies an
-existing backend/.env there if needed. Use unique SECRET_KEY and ADMIN_API_KEY,
-APP_ENV=production and FRONTEND_ORIGIN=http://3.25.27.130. Retain database and
-storage settings. The current small-server setup uses SQLite and local uploads
-until RDS/S3 credentials are configured. Data and uploads survive deployments.
+existing backend/.env there if needed. Current production startup requires
+APP_ENV=production, a stable unique SECRET_KEY (40+ characters), an exact HTTPS
+FRONTEND_ORIGIN, PostgreSQL DATABASE_URL, STORAGE_BACKEND=s3 and distinct
+S3_PUBLIC_BUCKET/S3_PRIVATE_BUCKET. Configure SMTP_HOST, SMTP_USERNAME,
+SMTP_PASSWORD, SMTP_USE_TLS=true, verified printezy.shop email addresses, and
+live RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET. See the
+root README release checklist. SQLite/local uploads are development settings,
+not a production fallback. Production administration requires staff MFA;
+ADMIN_API_KEY is development-only. Data and uploads survive deployments.
 
 Replace the existing nginx default server block with `deploy/nginx.conf` and
 run `sudo nginx -t` before reloading. Frontend and API listen on loopback; nginx
@@ -44,6 +49,20 @@ uses public port 80. Build URLs are http://3.25.27.130 and
 http://3.25.27.130/api/v1. Update both workflow build variables and server
 origin/nginx configuration when adopting a domain/HTTPS. NEXT_PUBLIC values
 are embedded during build; changing a server env file does not update them.
+The committed HTTP/IP build URLs are legacy settings: configure and verify
+the actual HTTPS domain, TLS proxy and matching build URLs before production
+promotion. Do not weaken the backend production-readiness checks to use them.
+
+Before promoting, validate server configuration without printing secret values:
+
+```bash
+cd /printeze-shop/backend
+.venv/bin/python -m app.core.readiness
+```
+
+This is a non-network check; it does not certify credentials, TLS, PostgreSQL,
+S3, SMTP or payment-provider connectivity. Missing settings must be supplied
+on the server before deploying the current application.
 
 Frontend files live in `$APP_DIR/frontend/releases/<commit>-<run>-<attempt>/`: server.js,
 runtime node_modules, .next and public. `$APP_DIR/frontend/current` points to
