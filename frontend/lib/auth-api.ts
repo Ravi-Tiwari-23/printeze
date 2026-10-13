@@ -16,11 +16,12 @@ export class ApiError extends Error {
 
 export async function authRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const csrf = typeof window === "undefined" ? "" : sessionStorage.getItem(csrfKey) ?? "";
+  const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
   const response = await fetch(`${api}${path}`, {
     ...init,
     credentials: "include",
     headers: {
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...(init.body && !isFormData ? { "Content-Type": "application/json" } : {}),
       ...(csrf ? { "X-CSRF-Token": csrf } : {}),
       ...init.headers,
     },

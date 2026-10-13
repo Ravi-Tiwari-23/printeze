@@ -1,5 +1,6 @@
-import { RouteShell } from "@/components/account/route-shell";
+import { SellerOrders } from "@/components/seller/seller-orders";
+import { SellerShell } from "@/components/seller/seller-shell";
 
 export default function SellerOrdersPage() {
-  return <RouteShell eyebrow="Seller portal" title="Seller orders" description="View marketplace orders assigned to your shop and open their authorized production jobs." />;
+  return <SellerShell><span className="kicker">Seller operations</span><h1>Assigned orders</h1><p>Only order lines assigned to your shop are shown. Customer contact details remain protected.</p><SellerOrders/></SellerShell>;
 }
