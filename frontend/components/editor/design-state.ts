@@ -7,6 +7,8 @@ export type DesignLayer = {
   height: number;
   rotation: number;
   text?: string;
+  printAreaId?: string;
+  assetId?: string;
   assetUrl?: string;
   fill?: string;
   fontFamily?: string;
@@ -25,10 +27,12 @@ export type DesignCore = {
 export type DesignState = DesignCore & { history: DesignCore[]; future: DesignCore[] };
 
 export type DesignAction =
+  | { type: "hydrate"; design: DesignCore }
   | { type: "add"; layer: DesignLayer }
   | { type: "move"; id: string; x: number; y: number }
   | { type: "resize"; id: string; width: number; height: number }
   | { type: "rotate"; id: string; rotation: number }
+  | { type: "update"; id: string; values: Partial<Pick<DesignLayer, "text" | "fill" | "fontFamily">> }
   | { type: "delete"; id: string }
   | { type: "duplicate"; id: string; newId: string }
   | { type: "reorder"; id: string; direction: "front" | "back" | "forward" | "backward" }
@@ -77,6 +81,7 @@ function commit(state: DesignState, change: (draft: DesignState) => DesignState)
 }
 
 export function designReducer(state: DesignState, action: DesignAction): DesignState {
+  if (action.type === "hydrate") return { ...action.design, history: [], future: [] };
   if (action.type === "undo") {
     const previous = state.history.at(-1);
     return previous ? { ...previous, history: state.history.slice(0, -1), future: [core(state), ...state.future] } : state;
@@ -96,6 +101,7 @@ export function designReducer(state: DesignState, action: DesignAction): DesignS
     if (action.type === "move") return updateLayer(draft, action.id, layer => ({ ...layer, x: action.x, y: action.y }));
     if (action.type === "resize") return updateLayer(draft, action.id, layer => ({ ...layer, width: action.width, height: action.height }));
     if (action.type === "rotate") return updateLayer(draft, action.id, layer => ({ ...layer, rotation: action.rotation }));
+    if (action.type === "update") return updateLayer(draft, action.id, layer => ({ ...layer, ...action.values }));
     if (action.type === "delete") return { ...draft, selectedLayerId: draft.selectedLayerId === action.id ? null : draft.selectedLayerId, views: { ...draft.views, [draft.activeView]: { layers: surface.layers.filter(layer => layer.id !== action.id) } } };
     if (action.type === "duplicate") {
       const source = surface.layers.find(layer => layer.id === action.id);

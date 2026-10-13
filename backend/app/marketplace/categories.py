@@ -21,9 +21,9 @@ def serialize_available(db: Session) -> list[dict]:
     children: dict[str, list[dict]] = {}
     for category in categories:
         if category.parent_id:
-            children.setdefault(category.parent_id, []).append({"slug": category.slug, "name": category.name})
+            children.setdefault(category.parent_id, []).append({"id": category.id, "slug": category.slug, "name": category.name})
     return [
-        {"slug": category.slug, "name": category.name, "children": children.get(category.id, [])}
+        {"id": category.id, "slug": category.slug, "name": category.name, "children": children.get(category.id, [])}
         for category in categories
         if category.parent_id is None
     ]

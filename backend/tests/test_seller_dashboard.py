@@ -8,7 +8,16 @@ from sqlalchemy.pool import StaticPool
 
 from app.core.database import Base, get_db
 from app.main import app
-from app.models import Category, EmailDelivery
+from app.models import (
+    Cart,
+    Category,
+    EmailDelivery,
+    Order,
+    OrderItem,
+    PrintJob,
+    Product,
+    ProductVariant,
+)
 
 
 @pytest.fixture
@@ -84,3 +93,38 @@ def test_dashboard_returns_only_current_seller_live_counts(dashboard_client) -> 
         "low_stock_variants": 0,
         "categories": {"approved": 1, "requested": 0},
     }
+
+
+def test_seller_orders_dashboard_and_inventory_are_live_and_owner_scoped(dashboard_client) -> None:
+    client, sessions = dashboard_client
+    first_id = register_and_verify(client, sessions, "orders@example.com", "Order Prints")
+    admin = {"X-Admin-Key": "local-development-admin"}
+    assert client.post(f"/api/v1/admin/sellers/{first_id}/approve", headers=admin).status_code == 200
+
+    with sessions.begin() as db:
+        category = db.scalar(select(Category).where(Category.slug == "t-shirts"))
+        product = Product(
+            seller_id=first_id, category_id=category.id, slug="seller-order-shirt", name="Seller order shirt",
+            description="A seller owned custom shirt", starting_price=499, preview_kind="shirt",
+            status="PUBLISHED", active=True, track_inventory=True,
+        )
+        db.add(product); db.flush()
+        db.add(ProductVariant(product_id=product.id, sku="ORDER-S", size="S", stock_quantity=3, active=True))
+        cart = Cart(token_hash="seller-order-cart")
+        db.add(cart); db.flush()
+        order = Order(cart_id=cart.id, status="confirmed", customer={"city": "Jaipur", "postcode": "302001"}, total=998, payment_status="PAID")
+        db.add(order); db.flush()
+        line = OrderItem(order_id=order.id, product_id=product.id, seller_id=first_id, quantity=2, unit_price=499, snapshot={"name": product.name, "slug": product.slug}, pricing_snapshot={})
+        db.add(line); db.flush()
+        db.add(PrintJob(order_id=order.id, order_item_id=line.id, seller_id=first_id, product_id=product.id,
+                        status="NEW", quantity=2, product_snapshot=line.snapshot, pricing_snapshot={}))
+
+    login = client.post("/api/v1/auth/seller/login", json={"email": "orders@example.com", "password": "Seller-password-2026!"})
+    assert login.status_code == 200
+    orders = client.get("/api/v1/seller/orders")
+    assert orders.status_code == 200
+    assert orders.json()["total"] == 1
+    assert orders.json()["items"][0]["product_name"] == "Seller order shirt"
+    dashboard = client.get("/api/v1/seller/dashboard").json()
+    assert dashboard["orders"] == {"total": 1, "awaiting_action": 1, "in_production": 0}
+    assert dashboard["low_stock_variants"] == 1

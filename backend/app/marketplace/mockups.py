@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -8,8 +8,9 @@ from sqlalchemy.orm import Session
 
 from app.auth.dependencies import require_active_seller, require_csrf
 from app.core.database import get_db
+from app.core.storage import media_url, save_upload
 from app.marketplace.products import owned_product
-from app.models import ProductMockup, ProductVariant, User
+from app.models import ProductImage, ProductMockup, ProductVariant, User
 
 router = APIRouter(prefix="/seller/products/{product_id}", tags=["seller-variants-mockups"])
 
@@ -160,4 +161,30 @@ def delete_mockup(product_id: str, mockup_id: str, _csrf=Depends(require_csrf), 
     owned_product(db, user.id, product_id)
     db.delete(mockup_for_product(db, product_id, mockup_id))
     db.commit()
+    return {"deleted": True}
+
+
+@router.post("/images", status_code=status.HTTP_201_CREATED)
+async def upload_product_image(product_id: str, alt: str = "", view: str = "Front",
+                               file: UploadFile = File(...), _csrf=Depends(require_csrf),
+                               user: User = Depends(require_active_seller), db: Session = Depends(get_db)) -> dict:
+    product = owned_product(db, user.id, product_id)
+    if file.content_type not in {"image/png", "image/jpeg"}:
+        raise HTTPException(415, {"code": "IMAGE_TYPE_INVALID", "message": "Product images must be PNG or JPEG."})
+    storage_key, size = await save_upload(file, f"products/{user.id}/{product.id}", public=True)
+    image = ProductImage(product_id=product.id, storage_key=storage_key, url=media_url(storage_key),
+                         alt=alt[:300] or product.name, role=view[:60], sort_order=len(product.images),
+                         is_primary=not product.images)
+    db.add(image); commit(db)
+    return {"id": image.id, "url": image.url, "alt": image.alt, "role": image.role, "size": size}
+
+
+@router.delete("/images/{image_id}")
+def delete_product_image(product_id: str, image_id: str, _csrf=Depends(require_csrf),
+                         user: User = Depends(require_active_seller), db: Session = Depends(get_db)) -> dict:
+    owned_product(db, user.id, product_id)
+    image = db.scalar(select(ProductImage).where(ProductImage.id == image_id, ProductImage.product_id == product_id))
+    if image is None:
+        raise HTTPException(404, {"code": "IMAGE_NOT_FOUND", "message": "Product image not found."})
+    db.delete(image); db.commit()
     return {"deleted": True}

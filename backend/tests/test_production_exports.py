@@ -72,3 +72,28 @@ def test_exports_use_encrypted_private_s3_objects_in_production(monkeypatch) -> 
     assert {item["ContentType"] for item in uploads} == {"image/png", "application/pdf"}
     assert all(item["Bucket"] == "private-production" for item in uploads)
     assert all(item["ServerSideEncryption"] == "AES256" for item in uploads)
+
+
+def test_exports_render_saved_text_layers_into_production_artwork() -> None:
+    class Collector:
+        def add(self, _value):
+            pass
+
+    area = SimpleNamespace(
+        physical_width=25.4, physical_height=25.4, unit="mm", target_dpi=100,
+        view="Front", code="front", position={"left": 0, "top": 0, "width": 1, "height": 1},
+    )
+    job = SimpleNamespace(
+        id="job-render", product_id="product-1", quantity=1,
+        design_snapshot={"canvases": [{"view": "Front", "layers": [{
+            "id": "text-1", "kind": "text", "x": .1, "y": .1, "width": .8, "height": .3,
+            "rotation": 0, "text": "PRINT ME", "style": {"fill": "#112233"},
+        }]}]},
+    )
+    previous = settings.local_upload_dir
+    with TemporaryDirectory(dir=Path.cwd()) as directory:
+        settings.local_upload_dir = Path(directory)
+        export_production_assets(Collector(), job, [area])
+        with Image.open(Path(directory) / "production/job-render/front-front.png") as image:
+            assert image.getchannel("A").getbbox() is not None
+    settings.local_upload_dir = previous
