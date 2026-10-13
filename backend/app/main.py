@@ -3,6 +3,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.admin.router import auth_router as admin_auth_router
+from app.admin.router import router as admin_control_router
 from app.auth.customer import router as customer_auth_router
 from app.auth.seller import router as seller_auth_router
 from app.auth.tokens import router as account_token_router
@@ -53,6 +55,8 @@ app.add_middleware(
     allow_headers=["Content-Type", "X-CSRF-Token", "X-Admin-Key", "X-Cart-Token"],
 )
 app.include_router(catalog_router, prefix="/api/v1")
+app.include_router(admin_auth_router, prefix="/api/v1")
+app.include_router(admin_control_router, prefix="/api/v1")
 app.include_router(quotes_router, prefix="/api/v1")
 app.include_router(commerce_router, prefix="/api/v1")
 app.include_router(designs_router, prefix="/api/v1")

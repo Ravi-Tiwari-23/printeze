@@ -25,6 +25,10 @@ def _wrap(title: str, body_html: str, body_text: str) -> RenderedEmail:
 
 def render_email(template: str, payload: dict) -> RenderedEmail:
     name = escape(str(payload.get("name", "Customer")))
+    if template == "staff_invitation":
+        url = escape(str(payload["action_url"]), quote=True)
+        role = escape(str(payload["role"]).replace("_", " "))
+        return _wrap("Your Printezy.shop staff invitation", f"<p>You have been invited as {role}.</p><p>This link expires in 48 hours. Set your password and authenticator to activate your account.</p><p><a href='{url}'>Accept invitation</a></p>", f"You have been invited as {role}. This link expires in 48 hours. Set your password and authenticator: {payload['action_url']}")
     if template in {"customer_verify", "seller_verify"}:
         url = escape(str(payload["verification_url"]), quote=True)
         audience = "seller" if template == "seller_verify" else "customer"

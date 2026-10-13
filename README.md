@@ -78,7 +78,7 @@ The storefront supports three journeys throughout the site:
 
 Product pages offer text, photo, logo, final-artwork upload, and **Design It For Me** modes according to each product’s backend configuration. Browser previews use React state without an API request for each keystroke. Original uploads, browser previews, production artwork, and approved proofs remain separate.
 
-Design requests support idea-only submissions, optional references, status tracking, immutable proof versions, customer feedback, and explicit customer approval before production. The complete local Shop Admin workspace is available at [http://localhost:3000/admin](http://localhost:3000/admin). Proof management remains available at [http://localhost:3000/shop-admin/design-requests](http://localhost:3000/shop-admin/design-requests). The development key is `local-development-admin` and must be replaced in a deployed environment.
+Design requests support idea-only submissions, optional references, status tracking, immutable proof versions, customer feedback, and explicit customer approval before production. The complete local Shop Admin workspace is available at [http://localhost:3000/admin](http://localhost:3000/admin). Proof management remains available at [http://localhost:3000/shop-admin/design-requests](http://localhost:3000/shop-admin/design-requests). Sign in with a provisioned or invited MFA-enabled staff account. The legacy development key is not accepted in production.
 
 The admin workspace manages products, categories, product photographs, variants, stock, print areas, customisation modes, bulk tiers, orders, design requests, and bulk requests. Storefront carts and orders are database-backed. The backend recalculates authoritative prices for every cart read, update, and order creation.
 
@@ -140,7 +140,7 @@ Key production overrides:
 | `STORAGE_BACKEND=s3` | Selects production file storage |
 | `AWS_REGION`, `S3_PUBLIC_BUCKET`, `S3_PRIVATE_BUCKET` | AWS storage settings |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Future payment integration settings |
-| `ADMIN_API_KEY` | Protects Shop Admin configuration and proof upload endpoints |
+| `ADMIN_API_KEY` | Development-only compatibility key; production administration requires staff MFA sessions |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Transactional email delivery |
 | `ADMIN_NOTIFICATION_EMAIL` | Recipient for marketplace order and fulfilment alerts |
 
@@ -155,6 +155,29 @@ Pop-Location
 Use `--once` for a single queue-processing pass in a scheduled job or deployment check.
 
 ## Checks
+
+### Phase 4 — Admin control center
+
+- [x] MFA-protected staff sign-in, expiring sessions, and session revocation.
+- [x] Server-side role permissions, staff invitations, and audit records.
+- [x] Seller decisions, catalogue moderation, print templates, marketplace orders, payment records, reports, and service settings.
+- [x] Refund request and Super Admin authorization records; provider settlement remains a separate action.
+- [ ] Phase 5: live support queues and tickets.
+- [ ] Phase 6: final notification and production verification.
+
+Apply migrations and provision the first Super Admin interactively:
+
+```powershell
+Set-Location D:\printeze-shop\backend
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m app.admin.provision
+```
+
+The command prompts for email and password, and prints a one-time authenticator setup URI. Store it securely, add it to your authenticator, and sign in at `/admin/login`. There is no public admin registration or preset staff password. Provisioning refuses to create a second Super Admin. Use `/admin/dashboard` → Staff to invite additional staff, choose their roles/permissions, suspend access, or revoke sessions. Invitations expire after 48 hours, are single-use, and are delivered through the existing encrypted email outbox. Run the existing notification worker after configuring SMTP.
+
+Staff MFA secrets and invitation email payloads use the existing `SECRET_KEY` encryption; configure a strong stable secret before production provisioning. Changing it without migrating encrypted records invalidates authenticator secrets and queued email payloads. Staff sessions last 12 hours and require both password and a fresh authenticator code. Permission changes revoke existing sessions.
+
+The old admin API key is accepted only in development for local tools and legacy tests, and never overrides staff-session permissions. Production rejects API-key authentication. `/admin/catalogue` uses staff sessions to access existing catalogue tools. Support activity displays its Phase 5 availability accurately. Refund authorization does not claim payment settlement or modify paid orders; complete approved refunds through the payment provider. No production refund or SMTP transaction was performed during implementation.
 
 Manual validation commands, when needed:
 
@@ -174,6 +197,6 @@ GitHub Actions runs equivalent backend and frontend checks on pull requests targ
 
 The application now includes separate verified customer and seller identities, seller approval/category/listing workflows, relational variants and mockups, physical print areas, a multi-view editor with saved designs, authoritative tier/promotion pricing, secure checkout snapshots, idempotent payment confirmation, seller-owned print jobs and production exports, seller/admin fulfilment dashboards, transactional email/in-app notifications, realistic development sellers/products, and responsive marketplace interfaces.
 
-Local payment confirmation remains a development simulator. Live acceptance requires Razorpay credentials plus a signature-verified production webhook. SMTP, S3, PostgreSQL/RDS, DNS/Cloudflare, monitoring and backups require external production credentials and infrastructure. Shop Admin still uses `ADMIN_API_KEY`; replace it in production and consider an identity-backed admin role before broad staff access.
+Local payment confirmation remains a development simulator. Live acceptance requires Razorpay credentials plus a signature-verified production webhook. SMTP, S3, PostgreSQL/RDS, DNS/Cloudflare, monitoring and backups require external production credentials and infrastructure. Production administration now requires an invited staff account, MFA and backend permissions; legacy API keys are development-only.
 
 Private customer artwork is never emailed or exposed as a public URL. Ordered assets remain attached to order/fulfilment records; operators should schedule deletion of abandoned draft artwork after their chosen retention window (30 days is recommended). See [current architecture](docs/current-architecture.md) for routes, retention and operational boundaries.

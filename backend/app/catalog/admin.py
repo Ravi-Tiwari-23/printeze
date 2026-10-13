@@ -1,7 +1,7 @@
 import hmac
 import uuid
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Request, UploadFile, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -15,9 +15,23 @@ from app.models import DesignRequest, DesignVersion
 router = APIRouter(prefix="/admin", tags=["shop admin"])
 
 
-def require_admin(x_admin_key: str = Header(default="")) -> None:
-    if not settings.admin_api_key or not x_admin_key or not hmac.compare_digest(x_admin_key, settings.admin_api_key):
-        raise HTTPException(status_code=401, detail={"code": "ADMIN_AUTH_REQUIRED", "message": "A valid shop admin key is required."})
+def require_admin(request: Request, x_admin_key: str = Header(default=""), db: Session = Depends(get_db)):
+    from app.admin.security import ROLE_PERMISSIONS, audit, path_permission, require_permission
+    from app.auth.dependencies import SESSION_COOKIE, get_current_session
+    if settings.app_env == "development" and x_admin_key:
+        if not settings.admin_api_key or not hmac.compare_digest(x_admin_key, settings.admin_api_key):
+            raise HTTPException(401, "Invalid development admin key.")
+        # Preserve local catalogue tools; a staff session always uses its own permissions.
+        cookie = request.cookies.get(SESSION_COOKIE)
+        existing = get_current_session(request, db).user if cookie else None
+        if existing is None or existing.role not in ROLE_PERMISSIONS:
+            yield None
+            return
+    user = require_permission(path_permission(request.url.path))(request, db)
+    db.info["admin_actor_id"] = user.id
+    yield user
+    audit(db, user.id, f"ADMIN_{request.method}", request.url.path)
+    db.commit()
 
 
 class ProductConfigurationUpdate(BaseModel):

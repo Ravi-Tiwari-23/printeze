@@ -207,7 +207,7 @@ def approve_product(product_id: str, db: Session = Depends(get_db)) -> dict:
         raise HTTPException(409, {"code": "INVALID_LIFECYCLE", "message": "Product is not pending review."})
     product.status = ProductLifecycle.PUBLISHED.value
     product.active = True
-    db.add(AuditEvent(actor_type="ADMIN", actor_id="api-key", action="PRODUCT_PUBLISHED",
+    db.add(AuditEvent(actor_type="ADMIN", actor_id=db.info.get("admin_actor_id", "api-key"), action="PRODUCT_PUBLISHED",
                       subject_type="PRODUCT", subject_id=product.id, details={}))
     db.commit()
     return serialize_product(product)
@@ -218,7 +218,7 @@ def reject_product(product_id: str, decision: ModerationDecision, db: Session = 
     product = moderation_product(db, product_id)
     product.status = ProductLifecycle.REJECTED.value
     product.active = False
-    db.add(AuditEvent(actor_type="ADMIN", actor_id="api-key", action="PRODUCT_REJECTED",
+    db.add(AuditEvent(actor_type="ADMIN", actor_id=db.info.get("admin_actor_id", "api-key"), action="PRODUCT_REJECTED",
                       subject_type="PRODUCT", subject_id=product.id, details={"reason": decision.reason}))
     db.commit()
     return serialize_product(product)

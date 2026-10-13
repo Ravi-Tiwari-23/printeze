@@ -33,7 +33,7 @@ def response(db: Session, user: User, profile: SellerProfile) -> dict:
 
 
 def record(db: Session, user: User, action: str, reason: str = "") -> None:
-    db.add(AuditEvent(actor_type="ADMIN", actor_id="api-key", action=action,
+    db.add(AuditEvent(actor_type="ADMIN", actor_id=db.info.get("admin_actor_id", "api-key"), action=action,
                       subject_type="SELLER", subject_id=user.id, details={"reason": reason}))
     db.add(Notification(user_id=user.id, audience="SELLER", kind=action,
                         title=action.replace("_", " ").title(), body=reason or "Your seller account status changed.", data={}))

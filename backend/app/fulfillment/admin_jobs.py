@@ -92,7 +92,7 @@ def read_admin_job(job_id: str, db: Session = Depends(get_db)) -> dict:
     events = list(db.scalars(select(PrintJobEvent).where(
         PrintJobEvent.print_job_id == job.id
     ).order_by(PrintJobEvent.created_at)))
-    db.add(AuditEvent(actor_type="ADMIN", actor_id="admin-api-key", action="PRINT_JOB_DETAIL_VIEWED",
+    db.add(AuditEvent(actor_type="ADMIN", actor_id=db.info.get("admin_actor_id", "admin-api-key"), action="PRINT_JOB_DETAIL_VIEWED",
                       subject_type="PRINT_JOB", subject_id=job.id,
                       details={"included_customer_data": bool(order)}))
     db.commit()
@@ -115,7 +115,7 @@ def download_admin_asset(job_id: str, asset_id: str, db: Session = Depends(get_d
     ))
     if asset is None:
         raise HTTPException(404, {"code": "ASSET_NOT_FOUND", "message": "Production asset not found."})
-    db.add(AuditEvent(actor_type="ADMIN", actor_id="admin-api-key", action="PRODUCTION_ASSET_DOWNLOADED",
+    db.add(AuditEvent(actor_type="ADMIN", actor_id=db.info.get("admin_actor_id", "admin-api-key"), action="PRODUCTION_ASSET_DOWNLOADED",
                       subject_type="PRINT_JOB", subject_id=job_id, details={"asset_id": asset.id}))
     db.commit()
     return private_response(
@@ -128,14 +128,14 @@ def download_admin_asset(job_id: str, asset_id: str, db: Session = Depends(get_d
 def escalate_admin_job(job_id: str, payload: EscalationRequest, db: Session = Depends(get_db)) -> dict:
     job = get_job(db, job_id)
     event = PrintJobEvent(print_job_id=job.id, from_status=job.status, to_status=job.status,
-                          actor_type="ADMIN", actor_id="admin-api-key",
+                          actor_type="ADMIN", actor_id=db.info.get("admin_actor_id", "admin-api-key"),
                           note=f"{payload.severity} escalation: {payload.note}")
     db.add_all([
         event,
         Notification(user_id=job.seller_id, audience="SELLER", kind="PRINT_JOB_ESCALATED",
                      title=f"{payload.severity.title()} print-job escalation", body=payload.note,
                      data={"print_job_id": job.id, "severity": payload.severity}),
-        AuditEvent(actor_type="ADMIN", actor_id="admin-api-key", action="PRINT_JOB_ESCALATED",
+        AuditEvent(actor_type="ADMIN", actor_id=db.info.get("admin_actor_id", "admin-api-key"), action="PRINT_JOB_ESCALATED",
                    subject_type="PRINT_JOB", subject_id=job.id,
                    details={"severity": payload.severity, "note": payload.note}),
     ])

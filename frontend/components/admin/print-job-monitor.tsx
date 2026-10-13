@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {authRequest} from "@/lib/auth-api";
 
 type Job = { id: string; order_id: string; seller_id?: string | null; seller_name: string; product_name: string; category_name?: string | null; status: string; quantity: number };
 type JobDetail = Job & { customer?: Record<string, string>; assets: { id: string; view: string; kind: string; download_url: string }[]; events: { id: string; to_status: string; note: string }[] };
@@ -15,6 +16,7 @@ export function PrintJobMonitor({ adminKey, initialJobs }: { adminKey: string; i
   const [note, setNote] = useState("");
   const [message, setMessage] = useState("");
   async function request(path: string, init?: RequestInit) {
+    if(!adminKey)return authRequest(`/admin/print-jobs${path}`,init);
     const response = await fetch(`${apiUrl}/admin/print-jobs${path}`, { ...init, headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey, ...init?.headers } });
     if (!response.ok) throw new Error((await response.json()).error?.message ?? "Admin request failed.");
     return response.json();
@@ -39,7 +41,7 @@ export function PrintJobMonitor({ adminKey, initialJobs }: { adminKey: string; i
     catch (error) { setMessage(error instanceof Error ? error.message : "Escalation failed."); }
   }
   async function downloadAsset(asset: JobDetail["assets"][number]) {
-    const response = await fetch(`${apiUrl}${asset.download_url}`, { headers: { "X-Admin-Key": adminKey } });
+    const response = await fetch(new URL(asset.download_url, new URL(apiUrl).origin).toString(), { credentials:"include", headers: { "X-Admin-Key": adminKey } });
     if (!response.ok) { setMessage("Production asset download failed."); return; }
     const url = URL.createObjectURL(await response.blob());
     const link = document.createElement("a"); link.href = url; link.download = `${asset.view}-${asset.kind.toLowerCase()}`; link.click(); URL.revokeObjectURL(url);
