@@ -71,6 +71,10 @@ runner. Old releases are retained for recovery; remove them manually only
 after checking that they are no longer active or needed.
 
 Backend source updates preserve .venv, environment files, data and uploads.
+Deployment validates the incoming application's production settings against the
+server environment before replacing backend files or applying migrations. A
+failed preflight leaves the running application unchanged and reports setting
+names without secret values.
 Only binary Python packages install on the server. Alembic runs before restart;
 back up the production database before promoting schema changes. Failed
 frontend health checks restore the preceding frontend when available. Backend

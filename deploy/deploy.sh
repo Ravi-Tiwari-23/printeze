@@ -15,6 +15,34 @@ trap 'rm -rf -- "$staging"; rm -f -- "$archive"' EXIT
 tar -xzf "$archive" -C "$staging"
 test -f "$staging/frontend/server.js"
 test -f "$staging/frontend/.next/BUILD_ID"
+# Validate the incoming application's requirements before touching the live app.
+# Settings resolves its .env relative to the staged project root.
+test -f "$app_dir/.env" || { echo 'Production environment file is missing.' >&2; exit 1; }
+ln -s "$app_dir/.env" "$staging/.env"
+(
+  cd "$staging/backend"
+  "$app_dir/backend/.venv/bin/python" - <<'PY'
+import sys
+
+try:
+    from app.core.config import settings
+    from app.core.readiness import production_issues
+
+    issues = production_issues(settings)
+    if settings.app_env != "production":
+        issues.insert(0, "APP_ENV must be production.")
+except Exception:
+    # Validation exceptions can contain configuration values; do not print them.
+    print("Production preflight could not load settings or dependencies.", file=sys.stderr)
+    raise SystemExit(1) from None
+if issues:
+    print("Production preflight failed; running application was not changed.", file=sys.stderr)
+    for issue in issues:
+        print(f"- {issue}", file=sys.stderr)
+    raise SystemExit(1)
+print("Production configuration preflight passed.")
+PY
+)
 # Keep environment files, database, uploads and virtualenv on the server.
 rsync -a --delete "$staging/backend/app/" "$app_dir/backend/app/"
 rsync -a --delete "$staging/backend/migrations/" "$app_dir/backend/migrations/"
