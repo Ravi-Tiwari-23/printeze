@@ -9,7 +9,7 @@ import { CategoryShortcuts } from "../components/home/category-shortcuts";
 import { ProductCard } from "../components/product-card";
 import type { Product } from "../lib/types";
 
-const product = { id: "p1", slug: "team-shirt", name: "Team shirt", description: "Custom team apparel", short_description: "Made for teams", starting_price: 499, category_name: "Apparel", bulk_available: true, customization_config: { modes: ["TEXT", "PHOTO"] }, variants: [], mockups: [], print_areas: [], price_tiers: [{ min_quantity: 10, max_quantity: null, unit_price: 399, label: "Team" }] } as Product;
+const product: Product = { customizable: true, featured: false, preview_kind: "shirt", options: [], media: [], tags: [], collections: [], gift_options: {}, quote_threshold: 100, id: "p1", slug: "team-shirt", name: "Team shirt", description: "Custom team apparel", short_description: "Made for teams", starting_price: 499, category_name: "Apparel", bulk_available: true, customization_config: { modes: ["TEXT", "PHOTO"] }, variants: [], mockups: [], print_areas: [], price_tiers: [{ min_quantity: 10, max_quantity: null, unit_price: 399, label: "Team" }] };
 
 describe("responsive marketplace structure", () => {
   it("provides labelled desktop and collapsible mobile seller navigation", () => {

@@ -53,7 +53,7 @@ def get_current_session(
     expires_at = auth_session.expires_at
     if expires_at.tzinfo is None:
         expires_at = expires_at.replace(tzinfo=UTC)
-    if expires_at <= now or auth_session.session_version != auth_session.user.session_version:
+    if expires_at <= now or auth_session.session_version != auth_session.user.session_version or auth_session.user.status != "ACTIVE":
         raise HTTPException(401, {"code": "SESSION_EXPIRED", "message": "Session has expired."})
     return auth_session
 

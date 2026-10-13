@@ -1,2 +1,2 @@
-import {CatalogAdmin} from "@/components/catalog-admin";
-export default function AdminPage(){return <CatalogAdmin/>;}
+import {redirect} from "next/navigation";
+export default function AdminPage(){redirect("/admin/dashboard");}

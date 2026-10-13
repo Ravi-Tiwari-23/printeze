@@ -39,6 +39,7 @@ from app.models.marketplace import (
     SellerCategory,
 )
 from app.models.notifications import EmailDelivery, OneTimeToken
+from app.models.staff import RefundAuthorization, StaffInvitation, StaffProfile, StaffSession
 
 __all__ = [
     "ArtworkAsset",
@@ -76,9 +77,13 @@ __all__ = [
     "ProductVariant",
     "ProductionAsset",
     "Promotion",
+    "RefundAuthorization",
     "SavedDesign",
     "SellerCategory",
     "SellerProfile",
+    "StaffInvitation",
+    "StaffProfile",
+    "StaffSession",
     "User",
     "WishlistItem",
 ]
