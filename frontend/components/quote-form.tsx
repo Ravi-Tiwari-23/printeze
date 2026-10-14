@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Plus, Save, Trash2 } from "lucide-react";
 import type { Product } from "@/lib/types";
@@ -10,16 +11,17 @@ const labels = ["Products","Quantity & variants","Customisation","Delivery","Bus
 type QuoteItem = { product_slug:string; quantity:number; variants:Record<string,string>; customization_mode:string };
 
 export function QuoteForm({ products }: { products: Product[] }) {
-  const bulkProducts=products.filter(product=>product.bulk_available);
+  const bulkProducts=products.filter(product=>product.bulk_available&&!product.is_demo);
   const [step,setStep]=useState(0);
   const [items,setItems]=useState<QuoteItem[]>([{product_slug:bulkProducts[0]?.slug??"",quantity:25,variants:{},customization_mode:"TEXT"}]);
   const [details,setDetails]=useState({required_date:"",delivery_location:"",requirements:"",customer_name:"",organization_name:"",organization_type:"",email:"",mobile:""});
   const [message,setMessage]=useState(""); const [busy,setBusy]=useState(false);
   const updateDetail=(key:string,value:string)=>setDetails(current=>({...current,[key]:value}));
-  const productMap=useMemo(()=>Object.fromEntries(products.map(product=>[product.slug,product])),[products]);
+  const productMap=useMemo(()=>Object.fromEntries(products.filter(product=>product.bulk_available&&!product.is_demo).map(product=>[product.slug,product])),[products]);
   function updateItem(index:number, patch:Partial<QuoteItem>){setItems(current=>current.map((item,itemIndex)=>itemIndex===index?{...item,...patch}:item));}
   function saveDraft(){localStorage.setItem("printeze-quote-draft",JSON.stringify({items,details,step}));setMessage("Draft saved in this browser.");}
   async function submit(event:FormEvent){event.preventDefault();setBusy(true);setMessage("");try{const response=await fetch(`${apiUrl}/quotes/`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...details,required_date:details.required_date||null,requirements:details.requirements||"Please contact us to confirm artwork, variants and production requirements.",items})});const result=await response.json();if(!response.ok)throw new Error(result.error?.message??"We couldn’t send your request.");setMessage(`${result.message} Reference: ${result.id}`);localStorage.removeItem("printeze-quote-draft");}catch(reason){setMessage(reason instanceof Error?reason.message:"Something went wrong.");}finally{setBusy(false);}}
+  if (!bulkProducts.length) return <div className="empty-state"><h2>No available bulk products</h2><p>Catalogue previews cannot be quoted yet. Tell us about your project through the Help Center, or check back when products are available.</p><Link className="btn btn-primary" href="/help">Open Help Center</Link></div>;
   return <form className="quote-builder" onSubmit={submit}><div className="quote-progress">{labels.map((label,index)=><button type="button" onClick={()=>index<step&&setStep(index)} className={index===step?"active":index<step?"done":""} key={label}><i>{index<step?<Check/>:index+1}</i><span>{label}</span></button>)}</div><div className="quote-stage">
     {step===0&&<div><span className="kicker">Step 1</span><h2>What do you need?</h2><p>Add one product or build a coordinated product mix.</p>{items.map((item,index)=><div className="quote-item-row" key={index}><select className="field" value={item.product_slug} onChange={event=>updateItem(index,{product_slug:event.target.value})}>{bulkProducts.map(product=><option value={product.slug} key={product.id}>{product.name}</option>)}</select><button type="button" aria-label="Remove product" disabled={items.length===1} onClick={()=>setItems(current=>current.filter((_,itemIndex)=>itemIndex!==index))}><Trash2/></button></div>)}<button type="button" className="add-another" onClick={()=>setItems(current=>[...current,{product_slug:bulkProducts[0]?.slug??"",quantity:25,variants:{},customization_mode:"TEXT"}])}><Plus/>Add another product</button></div>}
     {step===1&&<div><span className="kicker">Step 2</span><h2>Quantity and variants</h2><p>Set each quantity. We’ll confirm detailed size distributions with you.</p>{items.map((item,index)=>{const product=productMap[item.product_slug];return <div className="quote-quantity-card" key={index}><strong>{product?.name}</strong><label>Quantity<input className="field" type="number" min="25" max="1000000" value={item.quantity} onChange={event=>updateItem(index,{quantity:Number(event.target.value)})}/></label>{product?.options.slice(0,2).map(group=><label key={group.name}>{group.name}<select className="field" value={item.variants[group.name]??group.values[0]} onChange={event=>updateItem(index,{variants:{...item.variants,[group.name]:event.target.value}})}>{group.values.map(value=><option key={value}>{value}</option>)}</select></label>)}</div>})}</div>}

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.catalog.demo import is_demo_product
 from app.core.database import get_db
 from app.models import BulkInquiry, BulkInquiryItem, Product
 from app.schemas.quotes import QuoteCreated, QuoteRequest
@@ -15,6 +16,8 @@ router = APIRouter(prefix="/quotes", tags=["quotes"])
 def request_quote(payload: QuoteRequest, db: Session = Depends(get_db)) -> QuoteCreated:
     product_slugs = [item.product_slug for item in payload.items]
     products = list(db.scalars(select(Product).where(Product.slug.in_(product_slugs), Product.active.is_(True))))
+    if any(is_demo_product(product) for product in products):
+        raise HTTPException(status_code=409, detail={"code": "DEMO_PREVIEW", "message": "Demo previews are not available for bulk quotes."})
     available = {product.slug for product in products if product.bulk_available}
     if set(product_slugs) != available:
         raise HTTPException(status_code=404, detail={"code":"PRODUCT_NOT_FOUND","message":"One or more products are not available for a bulk quote."})
