@@ -56,6 +56,8 @@ const groups: { title: string; category: string; articles: Article[] }[] = [
 
 type Ticket = {id:string;ticket_number:string;status:string;subject:string;has_attachment:boolean;messages:{id:string;sender:string;body:string}[];access_token?:string};
 const labels:Record<string,string>={QUEUED:"Waiting for support",WAITING:"Waiting for customer",RESOLVED:"Resolved"};
+const configuredSupportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() ?? "";
+const alternateSupportEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(configuredSupportEmail) ? configuredSupportEmail : "";
 
 export function HelpCenter() {
   const [query,setQuery]=useState("");
@@ -66,6 +68,7 @@ export function HelpCenter() {
   const [ticket,setTicket]=useState<Ticket|null>(null);
   const [token,setToken]=useState("");
   const [error,setError]=useState("");
+  const [submissionFailed,setSubmissionFailed]=useState(false);
   const [busy,setBusy]=useState(false);
   const [attachment,setAttachment]=useState<File|null>(null);
 
@@ -84,7 +87,7 @@ export function HelpCenter() {
   },[]);
 
   async function submit(event:FormEvent<HTMLFormElement>){
-    event.preventDefault();setBusy(true);setError("");
+    event.preventDefault();setBusy(true);setError("");setSubmissionFailed(false);
     const form=event.currentTarget;
     const values=Object.fromEntries(new FormData(form));
     try{
@@ -96,7 +99,7 @@ export function HelpCenter() {
       localStorage.setItem(`printezy-support-${created.id}`,access);
       window.history.replaceState(null,"",`/help?ticket=${encodeURIComponent(created.id)}`);
       setToken(access);setTicket(created);form.reset();
-    }catch(reason){setError((reason as Error).message);}finally{setBusy(false);}
+    }catch(reason){setSubmissionFailed(true);setError((reason as Error).message);}finally{setBusy(false);}
   }
 
   async function reply(event:FormEvent<HTMLFormElement>){
@@ -120,6 +123,6 @@ export function HelpCenter() {
       <div className="help-category-grid">{matches.map(group=><section className="account-panel" key={group.title}><h2>{group.title}</h2>{group.articles.map(article=><details key={article.question} onToggle={event=>{if(event.currentTarget.open){setSelected(article);setCategory(group.category);setResolved(false);setEscalating(false);}}}><summary>{article.question}</summary><p>{article.answer}</p>{selected===article&&<div className="help-feedback"><p>Did this solve your problem?</p><button type="button" className="btn btn-secondary" onClick={()=>setResolved(true)}>Yes</button><button type="button" className="btn btn-secondary" onClick={()=>{setEscalating(true);setResolved(false);}}>No, I need more help</button>{resolved&&<p role="status">Glad we could help.</p>}</div>}</details>)}</section>)}</div>
       {!matches.length&&<div className="empty-state">No help articles found. Try another search.</div>}
       {!escalating?<div className="route-actions"><button className="btn btn-primary" onClick={()=>setEscalating(true)}>Contact support</button><Link className="btn btn-secondary" href="/account/orders">My orders</Link></div>:<section className="account-panel help-escalation"><h2>Need more help?</h2><p>Tell us what happened. You can follow this request from this browser after submitting it.</p><form className="auth-form" onSubmit={submit}><label>Order number (optional)<input className="field" name="order_number" maxLength={80}/></label><label>Problem<select className="field" value={category} onChange={event=>setCategory(event.target.value)}>{[["ORDER","Order"],["DELIVERY","Delivery"],["PRODUCT","Product"],["PAYMENT","Payment"],["DESIGN","Design"],["BULK","Bulk order"],["OTHER","Other"]].map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label><label>Subject<input className="field" name="subject" required minLength={3} maxLength={160} defaultValue={selected?.question??""}/></label><label>Describe the problem<textarea className="field" name="body" required minLength={10} maxLength={4000}/></label><label>Email<input className="field" type="email" name="email" required/></label><label>Mobile (optional)<input className="field" name="mobile" inputMode="tel" maxLength={40}/></label><label>Attachment (optional)<input type="file" accept="image/png,image/jpeg,application/pdf" onChange={event=>setAttachment(event.target.files?.[0]??null)}/></label><button className="btn btn-primary" disabled={busy}>Contact support</button></form></section>}
-    </>}{error&&<p className="account-message" role="alert">{error}</p>}
+    </>}{error&&<div className="account-message" role="alert"><p>{error}</p>{submissionFailed&&<><p>Your details remain in this form. No ticket was created.</p>{alternateSupportEmail?<a href={`mailto:${alternateSupportEmail}`}>Email support instead</a>:<p>No verified alternative contact is configured yet. Please retry when support is available.</p>}</>}</div>}
   </main>;
 }
