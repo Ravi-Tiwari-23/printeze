@@ -6,13 +6,14 @@ import robots from "../app/robots";
 import sitemap from "../app/sitemap";
 
 describe("Printezy.shop brand", () => {
-  it("renders the accessible gift logo, exact wordmark and support address", () => {
+  it("renders the accessible gift logo, exact wordmark and help route", () => {
     const html = renderToStaticMarkup(<SiteFooter />);
 
     assert.match(html, /aria-label="Printezy\.shop"/);
     assert.match(html, /data-brand-mark="gift"/);
     assert.match(html, /Printezy<span[^>]*>\.shop<\/span>/);
-    assert.match(html, /mailto:support@printezy\.shop/);
+    assert.match(html, /href="\/help">Contact Us/);
+    assert.match(html, /href="\/privacy-policy"/);
   });
 
   it("defaults crawler URLs to the approved shop domain", async (t) => {

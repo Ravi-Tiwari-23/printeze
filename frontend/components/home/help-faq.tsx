@@ -8,5 +8,5 @@ export const faqs = [
 ];
 
 export function HelpFaq() {
-  return <section className="section home-help" id="faq"><div className="wrap home-help-grid"><div><span className="kicker">Frequently Asked Questions</span><h2>Helpful answers before you print.</h2>{faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div><aside><Headphones/><h2>Help & Support</h2><p>Need help choosing a product, preparing artwork, or understanding an order?</p><Link className="btn btn-primary" href="/help">View support options</Link><a href="mailto:support@printezy.shop">support@printezy.shop</a></aside></div></section>;
+  return <section className="section home-help" id="faq"><div className="wrap home-help-grid"><div><span className="kicker">Frequently Asked Questions</span><h2>Helpful answers before you print.</h2>{faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div><aside><Headphones/><h2>Help & Support</h2><p>Need help choosing a product, preparing artwork, or understanding an order?</p><Link className="btn btn-primary" href="/help">View support options</Link></aside></div></section>;
 }

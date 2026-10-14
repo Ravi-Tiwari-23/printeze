@@ -1,7 +1,13 @@
 import Link from "next/link";
-import { Instagram, Facebook } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 
+const sections = [
+  { title: "Shop", links: [["Catalogue", "/catalogue"], ["All products", "/shop"], ["Custom T-shirts", "/custom-t-shirts"], ["Personalised mugs", "/personalised-mugs"], ["Gift ideas", "/personalised-gifts"]] },
+  { title: "Customer Care", links: [["Help Center", "/help"], ["Contact Us", "/help"], ["Track an order", "/account/orders"], ["Wishlist", "/wishlist"]] },
+  { title: "For Business", links: [["Bulk Printing", "/bulk"], ["Corporate orders", "/bulk/corporate"], ["Seller Login", "/seller/login"], ["Become a Seller", "/seller/register"]] },
+  { title: "Company", links: [["Privacy Policy", "/privacy-policy"], ["Terms", "/terms-and-conditions"]] },
+] as const;
+
 export function SiteFooter() {
-  return <footer className="footer"><div className="wrap"><div className="footer-grid"><div><BrandLogo variant="dark"/><p>Personalised products and thoughtful printing, made simple from design to delivery.</p><a className="footer-support" href="mailto:support@printezy.shop">support@printezy.shop</a><div className="footer-social"><Instagram size={17}/><Facebook size={17}/></div></div><div><h4>Shop</h4><Link prefetch={false} href="/shop">All products</Link><Link prefetch={false} href="/custom-t-shirts">T-Shirts</Link><Link prefetch={false} href="/personalised-mugs">Mugs</Link><Link prefetch={false} href="/custom-caps">Caps</Link></div><div><h4>Customer</h4><Link prefetch={false} href="/account/login">My account</Link><Link prefetch={false} href="/account/orders">Track order</Link><Link prefetch={false} href="/help">Help & Support</Link><Link prefetch={false} href="/wishlist">Wishlist</Link></div><div><h4>Business</h4><Link prefetch={false} href="/bulk">Bulk printing</Link><Link prefetch={false} href="/bulk/corporate">Corporate orders</Link><Link prefetch={false} href="/seller/register">Become a seller</Link><Link prefetch={false} href="/seller/login">Seller login</Link></div></div><div className="footer-bottom"><span>© 2026 Printezy.shop. Made with care in India.</span><span>Privacy&nbsp;&nbsp;&nbsp; Terms</span></div></div></footer>;
+  return <footer className="footer"><div className="wrap"><div className="footer-grid"><div className="footer-brand"><BrandLogo variant="dark"/><p>Custom printing and personalised gifting, from idea to finished product.</p><Link href="/help">Need help? Visit the Help Center</Link></div>{sections.map(section => <div key={section.title}><h2>{section.title}</h2>{section.links.map(([label, href]) => <Link prefetch={false} href={href} key={label}>{label}</Link>)}</div>)}</div><div className="footer-bottom"><span>© {new Date().getFullYear()} Printezy.shop</span><span>Custom printing and personalised gifts</span></div></div></footer>;
 }

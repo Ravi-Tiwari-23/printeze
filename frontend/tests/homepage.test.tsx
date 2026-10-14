@@ -19,9 +19,12 @@ describe("reference homepage", () => {
 
     assert.match(html, /Your Ideas/);
     assert.match(html, /Our Print\./);
-    assert.match(html, /Personalized products for individuals, schools, colleges/);
-    assert.match(html, /Start Customizing/);
-    assert.match(html, /Bulk Enquiry/);
+    assert.match(html, /Custom apparel and print for individuals, schools and businesses/);
+    assert.match(html, /Explore apparel/);
+    assert.match(html, /Bulk enquiry/);
+    assert.match(html, /Previous highlight/);
+    assert.match(html, /Next highlight/);
+    assert.match(html, /href="\/catalogue"/);
     assert.match(html, /href="\/custom-t-shirts"/);
     assert.match(html, /Popular Products/);
     assert.match(html, /Bulk Order Solutions/);

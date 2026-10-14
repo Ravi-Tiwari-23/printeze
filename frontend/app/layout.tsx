@@ -10,9 +10,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://printezy.shop"),
   title: { default: "Printezy.shop | Your ideas, our prints", template: "%s | Printezy.shop" },
   description: "Personalised products, gifts and printing made easy with Printezy.shop.",
-  openGraph: { title: "Printezy.shop", description: "Your ideas. Our prints.", type: "website" },
+  openGraph: { title: "Printezy.shop", description: "Your ideas. Our print.", type: "website", images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><AnnouncementBar/><SiteHeader />{process.env.NEXT_PUBLIC_LIMITED_LAUNCH === "true" && <aside className="wrap" role="status"><p>Limited launch: browse and customize products. Online checkout, new accounts and email recovery are temporarily unavailable.</p></aside>}{children}<SiteFooter /><SupportLauncher/></body></html>;
+  const organisation = { "@context": "https://schema.org", "@type": "Organization", name: "Printezy.shop", url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://printezy.shop", logo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://printezy.shop"}/brand/printezy-logo.svg` };
+  return <html lang="en"><body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organisation).replace(/</g, "\\u003c") }}/><AnnouncementBar/><SiteHeader />{process.env.NEXT_PUBLIC_LIMITED_LAUNCH === "true" && <aside className="wrap" role="status"><p>Limited launch: browse and customize products. Online checkout, new accounts and email recovery are temporarily unavailable.</p></aside>}{children}<SiteFooter /><SupportLauncher/></body></html>;
 }

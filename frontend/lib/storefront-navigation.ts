@@ -1,6 +1,7 @@
 export type StorefrontNavigationItem = { label: string; href: string };
 
 export const primaryNavigation: ReadonlyArray<StorefrontNavigationItem> = [
+  { label: "Catalogue", href: "/catalogue" },
   { label: "All Products", href: "/shop" },
   { label: "T-Shirts", href: "/custom-t-shirts" },
   { label: "Mugs", href: "/personalised-mugs" },

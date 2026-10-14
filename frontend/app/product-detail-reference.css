@@ -21,6 +21,11 @@
 .premium-product-page .seller-summary strong { font-size:15px; }
 .premium-product-page .detail-price { font-size:30px; font-weight:800; letter-spacing:-.03em; color:#102c4b; }
 .premium-product-page .detail-price small { font-size:13px; font-weight:500; letter-spacing:0; color:#6b7c90; }
+.direct-quantity { max-width:140px; }
+.premium-product-page .direct-purchase-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:20px; }
+.premium-product-page .direct-purchase-actions .btn { display:flex; justify-content:center; align-items:center; width:100%; min-height:50px; margin:0; text-align:center; }
+.premium-product-page .direct-purchase-actions .btn:nth-child(2) { border-color:#e64e45; color:#e64e45; }
+.premium-product-page .direct-purchase-actions .btn:nth-child(n+3) { background:#fff; color:#102c4b; border-color:#d6e0e9; }
 .premium-product-information { margin:36px 0 54px; max-width:100%; border-top:1px solid #e5eaf0; }
 .premium-product-tabs { display:flex; gap:clamp(14px,3vw,38px); overflow-x:auto; border-bottom:1px solid #e5eaf0; scrollbar-width:thin; }
 .premium-product-tabs button { flex:none; border:0; border-bottom:2px solid transparent; padding:17px 2px 13px; background:none; color:#536985; font-size:14px; font-weight:700; cursor:pointer; }

@@ -16,7 +16,7 @@ describe("storefront navigation", () => {
     assert.ok(navigation, "storefront navigation module should exist");
 
     assert.deepEqual(navigation.primaryNavigation.map((item) => item.label), [
-      "All Products", "T-Shirts", "Mugs", "Caps", "ID Cards", "Posters & Print",
+      "Catalogue", "All Products", "T-Shirts", "Mugs", "Caps", "ID Cards", "Posters & Print",
       "Magazines", "Gift Ideas", "Design With Us", "Bulk Orders",
     ]);
     assert.ok(navigation.primaryNavigation.every((item) => item.href.startsWith("/")));

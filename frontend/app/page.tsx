@@ -1,5 +1,8 @@
 import { HomePage } from "@/components/home-page";
 import { getBulkSolutions, getCategories, getCollections, getProducts } from "@/lib/api";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export const dynamic = "force-dynamic";
 
