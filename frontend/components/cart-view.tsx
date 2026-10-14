@@ -12,6 +12,7 @@ import type { ImageCrop } from "@/lib/types";
 
 type ServerCartItem = {
   id: string; product_id: string; variant_id: string | null; saved_design_id?: string | null; slug: string; name: string;
+  is_demo?: boolean;
   quantity: number; unit_price: number; tier_label: string; media: { url: string; alt: string; crop?: ImageCrop }[];
   customization: Record<string, unknown> & { customization_mode?: string; text?: string; font?: string;
     placement?: string; options?: Record<string, string>; artwork_file_key?: string;
@@ -44,6 +45,7 @@ export function CartView() {
     catch (reason) { setError((reason as Error).message); setBusy(false); }
   }
   const items = cart?.items ?? [];
+  const containsDemo = items.some(item => item.is_demo);
   return <main className="wrap section cart-page">
     <div className="section-heading"><div><span className="kicker">Your cart</span><h2>Everything, exactly as you set it.</h2><p>Prices are rechecked by Printezy.shop whenever your cart changes.</p></div></div>
     {error && <p className="form-error" role="alert">{error}</p>}
@@ -58,10 +60,10 @@ export function CartView() {
           {custom.design_request_reference && <p>Design request: <strong>{custom.design_request_reference}</strong></p>}
           <div className="cart-options">{Object.entries(custom.options ?? {}).map(([key, value]) => <span key={key}>{key}: {value}</span>)}</div>
           {gift?.enabled && <div className="cart-gift"><Gift size={15}/><span><strong>Gift order · {gift.packaging}</strong>{gift.message && <small>“{gift.message}”</small>}</span></div>}
-          <div className="cart-actions"><Link href={`/products/${item.slug}/customize`}>Edit customisation</Link></div>
+          <div className="cart-actions">{item.is_demo ? <span>Demo preview · Not available to purchase</span> : <Link href={`/products/${item.slug}/customize`}>Edit customisation</Link>}</div>
         </div>
-        <div className="cart-item-end"><strong>₹{(Number(item.unit_price) * item.quantity).toLocaleString("en-IN")}</strong><small>{item.tier_label}</small><div className="quantity-row"><button disabled={busy || item.quantity <= 1} aria-label="Decrease quantity" onClick={() => void update(item, item.quantity - 1)}><Minus size={12}/></button>{item.quantity}<button disabled={busy} aria-label="Increase quantity" onClick={() => void update(item, item.quantity + 1)}><Plus size={12}/></button></div><button disabled={busy} className="remove-button" onClick={() => void remove(item.id)} aria-label={`Remove ${item.name}`}><Trash2 size={16}/></button></div>
+        <div className="cart-item-end">{!item.is_demo&&<><strong>₹{(Number(item.unit_price) * item.quantity).toLocaleString("en-IN")}</strong><small>{item.tier_label}</small><div className="quantity-row"><button disabled={busy || item.quantity <= 1} aria-label="Decrease quantity" onClick={() => void update(item, item.quantity - 1)}><Minus size={12}/></button>{item.quantity}<button disabled={busy} aria-label="Increase quantity" onClick={() => void update(item, item.quantity + 1)}><Plus size={12}/></button></div></>}<button disabled={busy} className="remove-button" onClick={() => void remove(item.id)} aria-label={`Remove ${item.name}`}><Trash2 size={16}/></button></div>
       </article>;
-    })}</div><aside className="cart-summary"><h3>Order summary</h3><div><span>Subtotal</span><strong>₹{Number(cart?.total ?? 0).toLocaleString("en-IN")}</strong></div><div><span>Delivery</span><small>Calculated after address</small></div><p>The backend has verified every product, quantity, variant, print area and unit price.</p><Link className="btn btn-primary add-btn" href="/checkout">Continue to checkout</Link><Link className="text-link center" href="/shop">Continue shopping</Link></aside></div> : cart && !busy ? <div className="empty-state">Your cart is waiting for something personal.<div><Link className="btn btn-primary" href="/shop">Explore the shop</Link></div></div> : null}
+    })}</div><aside className="cart-summary"><h3>Order summary</h3><div><span>Subtotal</span><strong>₹{Number(cart?.total ?? 0).toLocaleString("en-IN")}</strong></div><div><span>Delivery</span><small>Calculated after address</small></div>{containsDemo ? <p role="alert">Remove demo previews from your cart before checkout.</p> : <><p>The backend has verified every product, quantity, variant, print area and unit price.</p><Link className="btn btn-primary add-btn" href="/checkout">Continue to checkout</Link></>}<Link className="text-link center" href="/shop">Continue shopping</Link></aside></div> : cart && !busy ? <div className="empty-state">Your cart is waiting for something personal.<div><Link className="btn btn-primary" href="/shop">Explore the shop</Link></div></div> : null}
   </main>;
 }

@@ -7,6 +7,6 @@ export default async function CustomizeProductPage({ params, searchParams }: { p
   const { slug } = await params;
   const { design, variant } = await searchParams;
   const product = await getProduct(slug);
-  if (!product) notFound();
+  if (!product || product.is_demo) notFound();
   return <main className="detail"><div className="wrap"><div className="crumb"><Link href={`/products/${slug}`}>← Product details</Link></div><ProductEditor product={product} initialDesignId={design} initialVariantId={variant}/></div></main>;
 }

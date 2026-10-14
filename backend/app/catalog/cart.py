@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import optional_current_user, require_csrf, require_verified_customer
+from app.catalog.demo import is_demo_product
 from app.catalog.pricing import calculate_price
 from app.core.database import get_db
 from app.fulfillment.payments import payment_provider, serialize_intent
@@ -44,6 +45,16 @@ def read_cart(cart, db):
     items = []
     for item in cart.items:
         product = db.get(Product, item.product_id)
+        if product is None:
+            raise HTTPException(404, detail="Product unavailable.")
+        if is_demo_product(product):
+            items.append({"id": item.id, "product_id": product.id, "variant_id": item.variant_id,
+                          "saved_design_id": item.saved_design_id, "slug": product.slug, "name": product.name,
+                          "quantity": item.quantity, "unit_price": 0, "customization": item.customization,
+                          "media": product.media if not product.images else [{"url": product.images[0].url,
+                          "alt": product.images[0].alt, "crop": product.images[0].crop}],
+                          "tier_label": "Demo preview", "is_demo": True})
+            continue
         price = calculate_price(product, item.quantity, item.variant_id, item.customization)
         if price["requires_quote"]: raise HTTPException(409, detail="Request a quote for this quantity.")
         item.unit_price = price["unit_price"]
@@ -80,6 +91,7 @@ def claim_cart(x_cart_token: str = Header(default=""), _csrf=Depends(require_csr
 def validate_item(payload, db, user=None):
     product = db.get(Product, payload.product_id)
     if not product or not product.active or product.status not in {"active", "PUBLISHED"}: raise HTTPException(404, detail="Product unavailable.")
+    if is_demo_product(product): raise HTTPException(409, detail="Demo products are previews and cannot be purchased.")
     price = calculate_price(product, payload.quantity, payload.variant_id, payload.customization)
     if price["requires_quote"]: raise HTTPException(409, detail="Request a quote for this quantity.")
     custom = payload.customization
@@ -147,6 +159,10 @@ def create_order(payload: Customer, x_cart_token: str = Header(default=""), _csr
         raise HTTPException(409, detail="Claim this cart before checkout.")
     if str(payload.email).lower() != user.email.lower():
         raise HTTPException(422, detail="Checkout email must match your verified account.")
+    for item in cart.items:
+        product = db.get(Product, item.product_id)
+        if product is None or is_demo_product(product):
+            raise HTTPException(409, detail="Remove unavailable or demo previews from your cart before checkout.")
     # Retrying checkout returns the same pending order; no duplicate charge or order.
     existing = db.scalar(select(Order).where(Order.cart_id == cart.id, Order.status == "awaiting_payment"))
     if existing: return {"id": existing.id, "status": existing.status, "total": existing.total,
