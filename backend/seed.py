@@ -220,6 +220,7 @@ def seed() -> None:
                 db.add(record)
             kind = item["kind"]
             record.seller_id = sellers[order % len(sellers)].id
+            record.is_demo = True
             record.category_id = category_map[item["category_slug"]].id
             record.name, record.description = item["name"], item["description"]
             record.starting_price, record.preview_kind = item["price"], kind

@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.catalog.admin import require_admin
+from app.catalog.demo import is_demo_product
 from app.catalog.router import serialize_product
 from app.core.database import get_db
 from app.core.storage import media_url, save_upload
@@ -207,7 +208,11 @@ def duplicate_product(key: str, db: Session = Depends(get_db)):
     data.update(slug=f"{original.slug[:145]}-{suffix}", sku=f"{original.sku or original.slug}-{suffix}", name=f"{original.name[:165]} (copy)", status="draft", active=False)
     data["variants"] = [{**v,"sku":f"{v['sku'][:90]}-{suffix}"} for v in data["variants"]]
     data["media"] = [{**i,"variant_id":None} for i in data["media"]]
-    return create_product(ProductInput.model_validate(data), db)
+    duplicate = Product(is_demo=is_demo_product(original))
+    db.add(duplicate)
+    apply_product(duplicate, ProductInput.model_validate(data), db)
+    commit(db)
+    return serialize_product(duplicate)
 
 
 @router.post("/products/{key}/images", status_code=201)

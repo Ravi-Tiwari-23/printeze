@@ -64,6 +64,7 @@ class Product(Base):
     bulk_available: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     featured: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     category: Mapped[Category] = relationship(back_populates="products")

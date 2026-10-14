@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from app.catalog.demo import is_demo_product
 from app.core.database import get_db
 from app.models.catalog import Category, Product
 from app.models.identity import SellerProfile
@@ -23,6 +24,7 @@ def serialize_product(product: Product) -> dict:
         **{key: getattr(product, key) for key in ["id", "slug", "name", "description", "starting_price", "customizable", "bulk_available", "featured", "preview_kind", "options", "tags", "collections", "gift_options", "quote_threshold", "sku", "short_description", "compare_at_price", "status", "allow_single_order", "gift_suitable", "business_suitable", "track_inventory", "minimum_quantity", "specifications", "created_at", "updated_at", "category_id", "active"]},
         "category_name": product.category.name,
         "category_slug": product.category.slug,
+        "is_demo": is_demo_product(product),
         "seller": ({"id": product.seller_id, "shop_name": seller_profile.shop_name,
                     "city": seller_profile.city, "state": seller_profile.state,
                     "shop_logo_url": seller_profile.shop_logo_url} if seller_profile else None),
@@ -103,6 +105,8 @@ def estimate_price(slug: str, quantity: int = Query(ge=1, le=1_000_000), variant
     ))
     if product is None:
         raise HTTPException(status_code=404, detail="The requested product does not exist.")
+    if is_demo_product(product):
+        raise HTTPException(status_code=409, detail="Demo products are previews and cannot be priced for purchase.")
     return PriceEstimate(**calculate_price(product, quantity, variant_id, {"customization_mode": mode} if mode else {}))
 
 
