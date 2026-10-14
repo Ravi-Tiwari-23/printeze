@@ -14,7 +14,8 @@
     "start": "next start",
     "lint": "eslint app components lib tests",
     "test": "tsx --tsconfig tsconfig.test.json --test tests/*.test.tsx",
-    "test:e2e": "node scripts/storefront-browser.cjs"
+    "test:e2e": "node scripts/storefront-browser.cjs",
+    "test:phase3": "node scripts/phase3-browser.cjs"
   },
   "dependencies": {
     "konva": "^10.7.1",

@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
-const nextConfig: NextConfig = {
-  // Isolate browser QA builds from an already-running local storefront.
-  distDir: process.env.NEXT_BUILD_DIR ?? ".next",
+const sharedConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   images: { remotePatterns: [{ protocol: "https", hostname: "**" }] },
   poweredByHeader: false,
@@ -12,4 +11,8 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Keep dev compilation separate from production builds, which may run while
+// the local site is open. NEXT_BUILD_DIR still supports isolated QA builds.
+export default function nextConfig(phase: string): NextConfig {
+  return { ...sharedConfig, distDir: process.env.NEXT_BUILD_DIR ?? (phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next") };
+}

@@ -137,6 +137,7 @@ Key production overrides:
 | `APP_ENV=production` | Disables development API documentation |
 | `SECRET_KEY` | Strong production-only application secret |
 | `FRONTEND_ORIGIN` | Exact allowed storefront origin |
+| `NEXT_PUBLIC_SUPPORT_EMAIL` | Optional verified, monitored mailbox shown only when ticket submission fails |
 | `STORAGE_BACKEND=s3` | Selects production file storage |
 | `AWS_REGION`, `S3_PUBLIC_BUCKET`, `S3_PRIVATE_BUCKET` | AWS storage settings |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Future payment integration settings |

@@ -20,6 +20,19 @@ export async function getProductPage(query: string): Promise<{ items: Product[];
   return response.json();
 }
 
+export async function getCatalogueOverview(): Promise<{ status: "ready" | "unavailable"; categories: Category[]; products: Product[] }> {
+  try {
+    const [categoriesResponse, productPage] = await Promise.all([
+      fetch(`${apiUrl}/categories/`, { cache: "no-store" }),
+      getProductPage("page_size=6"),
+    ]);
+    if (!categoriesResponse.ok) throw new Error(`Categories request failed: ${categoriesResponse.status}`);
+    return { status: "ready", categories: await categoriesResponse.json(), products: productPage.items };
+  } catch {
+    return { status: "unavailable", categories: [], products: [] };
+  }
+}
+
 export async function getCollections(): Promise<Collection[]> {
   try {
     const response = await fetch(`${apiUrl}/collections/`, { next: { revalidate: 60 } });
