@@ -8,8 +8,9 @@ import { BrandLogo } from "@/components/brand-logo";
 import { primaryNavigation } from "@/lib/storefront-navigation";
 import { CART_UPDATED_EVENT, cartItemCount, WISHLIST_UPDATED_EVENT } from "@/lib/storefront-state";
 import { getWishlistSnapshot } from "@/lib/wishlist-api";
+import { API_BASE_URL } from "@/lib/api-config";
 
-const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+const api = API_BASE_URL;
 
 export function SiteHeader() {
   const router = useRouter();

@@ -3,7 +3,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Check, MessageSquare, RefreshCw } from "lucide-react";
 
-const apiUrl=process.env.NEXT_PUBLIC_API_URL??"http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const apiUrl=API_BASE_URL;
 type RequestData={reference:string;status:string;product_name:string;customer_name:string;idea_description:string;versions:{version_number:number;preview_file_key:string;designer_notes?:string;approval_state:string;created_at:string}[];messages:{author_type:string;author_name:string;message:string;created_at:string}[]};
 
 export function DesignRequestStatus({reference}:{reference:string}){const [data,setData]=useState<RequestData|null>(null);const [error,setError]=useState("");async function load(){const response=await fetch(`${apiUrl}/design-requests/${reference}`);if(response.ok)setData(await response.json());else setError("We couldn’t find that design request.");}

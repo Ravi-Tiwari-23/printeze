@@ -5,7 +5,8 @@ import {authRequest} from "@/lib/auth-api";
 
 type Job = { id: string; order_id: string; seller_id?: string | null; seller_name: string; product_name: string; category_name?: string | null; status: string; quantity: number };
 type JobDetail = Job & { customer?: Record<string, string>; assets: { id: string; view: string; kind: string; download_url: string }[]; events: { id: string; to_status: string; note: string }[] };
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const apiUrl = API_BASE_URL;
 
 export function PrintJobMonitor({ adminKey, initialJobs }: { adminKey: string; initialJobs?: Job[] }) {
   const [jobs, setJobs] = useState(initialJobs ?? []);

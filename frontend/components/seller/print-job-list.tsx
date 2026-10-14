@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export type PrintJobSummary = { id: string; order_id: string; status: string; quantity: number; product_name: string; variant?: string | null; created_at?: string };
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const apiUrl = API_BASE_URL;
 const tabs = ["ALL", "NEW", "READY_FOR_PRODUCTION", "IN_PRODUCTION", "QUALITY_CHECK", "PACKED", "SHIPPED"];
 
 export function PrintJobList({ initialJobs }: { initialJobs?: PrintJobSummary[] }) {

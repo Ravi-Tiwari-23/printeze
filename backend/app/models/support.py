@@ -68,3 +68,30 @@ class SupportReply(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     title: Mapped[str] = mapped_column(String(100))
     body: Mapped[str] = mapped_column(Text)
+
+
+class GuestSupportTicket(Base):
+    __tablename__ = "guest_support_tickets"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    access_digest: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    email: Mapped[str] = mapped_column(String(320), index=True)
+    mobile: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    order_number: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
+    category: Mapped[str] = mapped_column(String(40))
+    subject: Mapped[str] = mapped_column(String(160))
+    status: Mapped[str] = mapped_column(String(20), default="QUEUED", index=True)
+    priority: Mapped[str] = mapped_column(String(20), default="NORMAL")
+    attachment_key: Mapped[str | None] = mapped_column(Text, nullable=True)
+    attachment_type: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    assigned_to: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class GuestSupportMessage(Base):
+    __tablename__ = "guest_support_messages"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    ticket_id: Mapped[str] = mapped_column(ForeignKey("guest_support_tickets.id"), index=True)
+    sender: Mapped[str] = mapped_column(String(20))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))

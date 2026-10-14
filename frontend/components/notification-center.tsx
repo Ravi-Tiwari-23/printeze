@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export type NotificationItem = { id: string; kind: string; title: string; body: string; data: { url?: string }; read: boolean; created_at?: string };
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const apiUrl = API_BASE_URL;
 
 export function NotificationCenter({ initialItems }: { initialItems?: NotificationItem[] }) {
   const [items, setItems] = useState(initialItems ?? []);

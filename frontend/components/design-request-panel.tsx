@@ -4,7 +4,8 @@ import { FormEvent, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Paperclip, X } from "lucide-react";
 import type { Product } from "@/lib/types";
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const apiUrl = API_BASE_URL;
 const styles = ["Minimal", "Modern", "Corporate", "Premium", "Fun", "Bold", "Elegant", "Sporty", "College / Youth", "Professional", "Festive", "Not sure"];
 
 export function DesignRequestPanel({ product, quantity, giftDetails, onClose, onCreated }: { product: Product; quantity: number; giftDetails: Record<string, unknown>; onClose: () => void; onCreated: (reference: string) => void }) {

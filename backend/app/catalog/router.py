@@ -72,8 +72,19 @@ def list_products(
     if available: statement = statement.where(or_(Product.track_inventory.is_(False), Product.variants.any((ProductVariant.stock_quantity > 0) & ProductVariant.active.is_(True))))
     if mode: statement = statement.where(Product.customization_config["modes"].as_string().contains(mode))
     if q:
-        for word in q.lower().replace("-", " ").split():
-            statement = statement.where(or_(Product.name.ilike(f"%{word}%"), Product.description.ilike(f"%{word}%")))
+        from sqlalchemy import String, cast
+
+        normalized = q.lower().replace("tshirt", "t shirt").replace("idcard", "id card")
+        for word in normalized.replace("-", " ").split():
+            term = f"%{word.replace(chr(92), chr(92) * 2).replace('%', chr(92) + '%').replace('_', chr(92) + '_')}%"
+            statement = statement.where(or_(
+                Product.name.ilike(term, escape="\\"),
+                Product.description.ilike(term, escape="\\"),
+                Product.short_description.ilike(term, escape="\\"),
+                Product.sku.ilike(term, escape="\\"),
+                cast(Product.tags, String).ilike(term, escape="\\"),
+                Product.category.has(Category.name.ilike(term, escape="\\")),
+            ))
     total = db.scalar(select(func.count()).select_from(statement.subquery()))
     ordering = {"recommended": Product.sort_order, "price_asc": Product.starting_price, "price_desc": Product.starting_price.desc(), "newest": Product.created_at.desc()}[sort]
     products = db.scalars(statement.order_by(ordering, Product.name).offset((page-1)*page_size).limit(page_size)).unique()

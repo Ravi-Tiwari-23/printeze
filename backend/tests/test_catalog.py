@@ -56,6 +56,13 @@ def test_list_products_serializes_catalogue_and_price(client: TestClient) -> Non
     assert response.json()["items"][0]["starting_price"] == "299.00"
 
 
+@pytest.mark.parametrize("query", ["tshirt", "T-Shirt", "shirt", "t", "apparel", "cotton"])
+def test_search_matches_partial_name_and_category(client: TestClient, query: str) -> None:
+    response = client.get("/api/v1/products/", params={"q": query})
+    assert response.status_code == 200
+    assert "custom-t-shirt" in [item["slug"] for item in response.json()["items"]]
+
+
 def test_catalog_filters_are_combinable(client: TestClient) -> None:
     response = client.get("/api/v1/products/", params={"category": "apparel", "customizable": "true"})
     assert response.status_code == 200

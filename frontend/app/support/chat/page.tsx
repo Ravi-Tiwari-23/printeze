@@ -1,2 +1,3 @@
-import {SupportWorkspace} from "@/components/support/workspace";
-export default function Page(){return <SupportWorkspace/>;}
+import { HelpCenter } from "@/components/support/help-center";
+
+export default function Page() { return <HelpCenter />; }

@@ -1,6 +1,7 @@
 import type { BulkSolution, Category, Collection, Product, ProductEngagement } from "@/lib/types";
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const apiUrl = API_BASE_URL;
 
 export async function getProducts(query = "page_size=24"): Promise<Product[]> {
   try {
@@ -11,6 +12,12 @@ export async function getProducts(query = "page_size=24"): Promise<Product[]> {
   } catch {
     return [];
   }
+}
+
+export async function getProductPage(query: string): Promise<{ items: Product[]; total: number }> {
+  const response = await fetch(`${apiUrl}/products/?${query}`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`Catalogue request failed: ${response.status}`);
+  return response.json();
 }
 
 export async function getCollections(): Promise<Collection[]> {

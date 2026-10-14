@@ -1,4 +1,5 @@
-const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { API_BASE_URL, friendlyApiError } from "@/lib/api-config";
+const api = API_BASE_URL;
 const csrfKey = "printeze-csrf";
 
 export type AuthUser = {
@@ -24,22 +25,29 @@ export async function authRequest<T>(path: string, init: RequestInit = {}): Prom
   let csrf = typeof window === "undefined" ? "" : sessionStorage.getItem(csrfKey) ?? "";
   const mutation = !["GET","HEAD"].includes((init.method ?? "GET").toUpperCase());
   if (!csrf && mutation && typeof window !== "undefined") {
-    const bootstrap = await fetch(`${api}/auth/session/csrf`, {credentials:"include",headers:{"X-CSRF-Bootstrap":"1"}});
-    if (bootstrap.ok) { const data=await bootstrap.json(); csrf=data.csrf_token; sessionStorage.setItem(csrfKey,csrf); }
+    try {
+      const bootstrap = await fetch(`${api}/auth/session/csrf`, {credentials:"include",headers:{"X-CSRF-Bootstrap":"1"}});
+      if (bootstrap.ok) { const data=await bootstrap.json(); csrf=data.csrf_token; sessionStorage.setItem(csrfKey,csrf); }
+    } catch { throw new ApiError("We couldn't connect right now. Please try again.", 0); }
   }
   const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
-  const response = await fetch(`${api}${path}`, {
-    ...init,
-    credentials: "include",
-    headers: {
-      ...(init.body && !isFormData ? { "Content-Type": "application/json" } : {}),
-      ...(csrf ? { "X-CSRF-Token": csrf } : {}),
-      ...init.headers,
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${api}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: {
+        ...(init.body && !isFormData ? { "Content-Type": "application/json" } : {}),
+        ...(csrf ? { "X-CSRF-Token": csrf } : {}),
+        ...init.headers,
+      },
+    });
+  } catch {
+    throw new ApiError("We couldn't connect right now. Please try again.", 0);
+  }
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new ApiError(body.error?.message ?? "Request failed", response.status);
+    throw new ApiError(body.error?.message ?? friendlyApiError(response.status), response.status);
   }
   if (response.status === 204) return undefined as T;
   const body = await response.json();

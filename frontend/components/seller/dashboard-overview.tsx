@@ -12,7 +12,8 @@ type Dashboard = {
   categories: { approved: number; requested: number };
 };
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const apiUrl = API_BASE_URL;
 
 export function DashboardOverview({ initialData }: { initialData?: Dashboard }) {
   const [data, setData] = useState<Dashboard | undefined>(initialData);

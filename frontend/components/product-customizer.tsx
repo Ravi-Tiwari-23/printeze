@@ -7,7 +7,8 @@ import {ProductImage} from "@/components/product-image";
 import {cartRequest} from "@/lib/cart-api";
 import type {GiftDetails} from "@/lib/cart";
 import type {Product,CustomizationMode,PriceEstimate} from "@/lib/types";
-const api=process.env.NEXT_PUBLIC_API_URL??"http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const api=API_BASE_URL;
 const modesCopy:Record<CustomizationMode,string>={TEXT:"Add Text",PHOTO:"Add Photo",LOGO:"Upload Logo",ARTWORK_UPLOAD:"Upload Design",DESIGN_SERVICE:"Design It For Me"};
 
 export function ProductCustomizer({product}:{product:Product}){

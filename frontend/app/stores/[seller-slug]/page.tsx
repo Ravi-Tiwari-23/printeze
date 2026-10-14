@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/product-card";
 import type { Product } from "@/lib/types";
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const apiUrl = API_BASE_URL;
 
 export default async function SellerStorefrontPage({ params }: { params: Promise<{ "seller-slug": string }> }) {
   const { "seller-slug": reference } = await params;

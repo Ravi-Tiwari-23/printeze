@@ -1,4 +1,5 @@
-const api=process.env.NEXT_PUBLIC_API_URL??"http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const api=API_BASE_URL;
 export async function cartRequest<T=unknown>(path:string,init:RequestInit={}):Promise<T>{
  let token=localStorage.getItem("printeze-cart-token");
  if(!token){const r=await fetch(`${api}/carts`,{method:"POST"});if(!r.ok)throw new Error("Unable to start your cart.");const data=await r.json();token=data.token;localStorage.setItem("printeze-cart-token",token!);}

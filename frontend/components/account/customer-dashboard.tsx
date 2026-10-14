@@ -72,6 +72,7 @@ export function CustomerDashboard() {
       <Link href="/account/designs"><strong>{counts.designs}</strong><span>Saved designs</span></Link>
       <Link href="/wishlist"><strong>{counts.wishlist}</strong><span>Wishlist</span></Link>
       <a href="#addresses"><strong>{addresses.length}</strong><span>Addresses</span></a>
+      <Link href="/account/support"><strong>Help</strong><span>Support requests</span></Link>
     </nav>
     <div className="account-dashboard-grid">
       <section className="account-panel" id="profile"><h2>Profile</h2><form className="auth-form" onSubmit={saveProfile}><label className="field-label">Full name<input className="field" name="full_name" required minLength={2} defaultValue={profile?.full_name ?? ""} key={`name-${profile?.full_name}`}/></label><label className="field-label">Mobile number<input className="field" name="mobile" defaultValue={profile?.mobile ?? ""} key={`mobile-${profile?.mobile}`}/></label><label className="field-label full">Email address<input className="field" value={profile?.email ?? ""} readOnly/></label><button className="btn btn-primary" disabled={busy || !profile}>Save profile</button><Link className="text-link" href="/account/change-password">Change password</Link></form></section>

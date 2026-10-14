@@ -4,7 +4,8 @@ import { FormEvent, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Plus, Save, Trash2 } from "lucide-react";
 import type { Product } from "@/lib/types";
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const apiUrl = API_BASE_URL;
 const labels = ["Products","Quantity & variants","Customisation","Delivery","Business details","Review"];
 type QuoteItem = { product_slug:string; quantity:number; variants:Record<string,string>; customization_mode:string };
 

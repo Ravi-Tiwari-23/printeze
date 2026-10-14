@@ -1,9 +1,10 @@
+import hmac
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Request, UploadFile
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -11,12 +12,15 @@ from sqlalchemy.orm import Session
 from app.admin.security import audit, require_permission
 from app.auth.dependencies import get_current_user, require_csrf
 from app.auth.rate_limit import FixedWindowLimiter
+from app.auth.security import random_token, token_digest
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.storage import save_upload
 from app.customization.uploads import private_response
 from app.models import StaffProfile, User
 from app.models.support import (
+    GuestSupportMessage,
+    GuestSupportTicket,
     SupportAgent,
     SupportAttachment,
     SupportConversation,
@@ -27,9 +31,158 @@ from app.notifications.events import notify
 from app.notifications.outbox import enqueue_email
 
 router = APIRouter(prefix="/support", tags=["support"])
+guest_limiter = FixedWindowLimiter(5, 3600)
 limiter = FixedWindowLimiter(30, 60)
 MANAGERS = {"SUPER_ADMIN", "ADMIN", "SUPPORT_MANAGER"}
 TERMINAL = {"RESOLVED", "CLOSED"}
+
+
+class GuestTicketInput(BaseModel):
+    email: EmailStr
+    mobile: str | None = Field(default=None, max_length=40)
+    order_number: str | None = Field(default=None, max_length=80)
+    category: Literal["ORDER", "PAYMENT", "DESIGN", "DELIVERY", "PRODUCT", "BULK", "OTHER"]
+    subject: str = Field(min_length=3, max_length=160)
+    body: str = Field(min_length=10, max_length=4000)
+
+
+class GuestMessageInput(BaseModel):
+    body: str = Field(min_length=1, max_length=4000)
+
+
+def guest_detail(db: Session, row: GuestSupportTicket) -> dict:
+    messages = db.scalars(select(GuestSupportMessage).where(GuestSupportMessage.ticket_id == row.id).order_by(GuestSupportMessage.created_at, GuestSupportMessage.id))
+    return {"id": row.id, "ticket_number": f"PRZ-SUP-{row.id[:8].upper()}", "subject": row.subject,
+            "category": row.category, "status": row.status, "priority": row.priority,
+            "order_number": row.order_number, "assigned_to": row.assigned_to,
+            "has_attachment": bool(row.attachment_key), "created_at": row.created_at, "updated_at": row.updated_at,
+            "messages": [{"id": m.id, "sender": m.sender, "body": m.body, "created_at": m.created_at} for m in messages]}
+
+
+def guest_ticket(db: Session, ticket_id: str, token: str) -> GuestSupportTicket:
+    row = db.get(GuestSupportTicket, ticket_id)
+    if not row or not token or not hmac.compare_digest(row.access_digest, token_digest(token)):
+        raise HTTPException(404, "Ticket not found.")
+    return row
+
+
+@router.post("/guest/tickets", status_code=201)
+def open_guest_ticket(payload: GuestTicketInput, request: Request, db: Session = Depends(get_db)):
+    ip = request.client.host if request.client else "unknown"
+    if guest_limiter.blocked(ip):
+        raise HTTPException(429, "Please wait before creating another request.")
+    token = random_token()
+    row = GuestSupportTicket(access_digest=token_digest(token), email=str(payload.email).lower(),
+                             mobile=payload.mobile, order_number=payload.order_number,
+                             category=payload.category, subject=payload.subject)
+    db.add(row)
+    db.flush()
+    db.add(GuestSupportMessage(ticket_id=row.id, sender="CUSTOMER", body=payload.body))
+    db.commit()
+    guest_limiter.record_failure(ip)
+    return {**guest_detail(db, row), "access_token": token}
+
+
+@router.get("/guest/tickets/{ticket_id}")
+def read_guest_ticket(ticket_id: str, x_ticket_token: str = Header(default=""), db: Session = Depends(get_db)):
+    return guest_detail(db, guest_ticket(db, ticket_id, x_ticket_token))
+
+
+@router.post("/guest/tickets/{ticket_id}/messages", status_code=201)
+def reply_guest_ticket(ticket_id: str, payload: GuestMessageInput, x_ticket_token: str = Header(default=""), db: Session = Depends(get_db)):
+    row = guest_ticket(db, ticket_id, x_ticket_token)
+    if row.status in TERMINAL:
+        raise HTTPException(409, "This ticket is resolved.")
+    db.add(GuestSupportMessage(ticket_id=row.id, sender="CUSTOMER", body=payload.body))
+    row.status = "QUEUED"
+    row.updated_at = now()
+    db.commit()
+    return guest_detail(db, row)
+
+
+@router.post("/guest/tickets/{ticket_id}/attachment", status_code=201)
+async def guest_attachment(ticket_id: str, file: UploadFile = File(...), x_ticket_token: str = Header(default=""), db: Session = Depends(get_db)):
+    row = guest_ticket(db, ticket_id, x_ticket_token)
+    if row.status in TERMINAL or row.attachment_key:
+        raise HTTPException(409, "This request cannot accept another attachment.")
+    key, size = await save_upload(file, f"support/guest/{ticket_id}")
+    row.attachment_key, row.attachment_type = key, file.content_type
+    db.commit()
+    return {"attached": True, "byte_size": size}
+
+
+@router.get("/guest/tickets/{ticket_id}/attachment")
+def guest_attachment_download(ticket_id: str, x_ticket_token: str = Header(default=""), db: Session = Depends(get_db)):
+    row = guest_ticket(db, ticket_id, x_ticket_token)
+    if not row.attachment_key:
+        raise HTTPException(404, "Attachment not found.")
+    response = private_response(row.attachment_key, row.attachment_type)
+    response.headers["Content-Disposition"] = "attachment"
+    return response
+
+
+@router.get("/staff/guest/tickets/{ticket_id}/attachment")
+def staff_guest_attachment(ticket_id: str, user=Depends(require_permission("support")), db: Session = Depends(get_db)):
+    row = db.get(GuestSupportTicket, ticket_id)
+    if not row or not row.attachment_key:
+        raise HTTPException(404, "Attachment not found.")
+    response = private_response(row.attachment_key, row.attachment_type)
+    response.headers["Content-Disposition"] = "attachment"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@router.get("/staff/guest/tickets")
+def staff_guest_tickets(user=Depends(require_permission("support")), db: Session = Depends(get_db)):
+    rows = db.scalars(select(GuestSupportTicket).order_by(GuestSupportTicket.updated_at.desc()).limit(200))
+    return [{**guest_detail(db, row), "email": row.email, "mobile": row.mobile} for row in rows]
+
+
+@router.post("/staff/guest/tickets/{ticket_id}/reply", dependencies=[Depends(require_csrf)])
+def staff_guest_reply(ticket_id: str, payload: GuestMessageInput, user=Depends(require_permission("support")), db: Session = Depends(get_db)):
+    row = db.get(GuestSupportTicket, ticket_id)
+    if not row:
+        raise HTTPException(404, "Ticket not found.")
+    db.add(GuestSupportMessage(ticket_id=row.id, sender="SUPPORT", body=payload.body))
+    row.assigned_to = user.id
+    row.status = "WAITING"
+    row.updated_at = now()
+    db.commit()
+    return guest_detail(db, row)
+
+
+@router.patch("/staff/guest/tickets/{ticket_id}", dependencies=[Depends(require_csrf)])
+def staff_guest_update(ticket_id: str, status: Literal["QUEUED", "WAITING", "RESOLVED"], user=Depends(require_permission("support")), db: Session = Depends(get_db)):
+    row = db.get(GuestSupportTicket, ticket_id)
+    if not row:
+        raise HTTPException(404, "Ticket not found.")
+    row.status = status
+    row.assigned_to = user.id
+    row.updated_at = now()
+    db.commit()
+    return guest_detail(db, row)
+
+
+class GuestAssignmentInput(BaseModel):
+    assigned_to: str | None = None
+
+
+@router.patch("/staff/guest/tickets/{ticket_id}/assignment", dependencies=[Depends(require_csrf)])
+def assign_guest_ticket(ticket_id: str, payload: GuestAssignmentInput, user=Depends(require_permission("support")), db: Session = Depends(get_db)):
+    manager(user)
+    row = db.get(GuestSupportTicket, ticket_id)
+    if not row:
+        raise HTTPException(404, "Ticket not found.")
+    if payload.assigned_to:
+        profile = db.get(StaffProfile, payload.assigned_to)
+        assigned = db.get(User, payload.assigned_to) if profile else None
+        if not profile or "support" not in profile.permissions or not assigned or assigned.status != "ACTIVE":
+            raise HTTPException(422, "Choose an active support agent.")
+    row.assigned_to = payload.assigned_to
+    row.updated_at = now()
+    db.commit()
+    audit(db, user.id, "GUEST_SUPPORT_ASSIGNED", ticket_id)
+    return guest_detail(db, row)
 
 
 def now():
@@ -80,7 +233,7 @@ def summary(row):
 
 def email_event(db, row, template, key):
     user = db.get(User, row.customer_id)
-    enqueue_email(db, template, user.email, {"reference":row.id,"action_url":f"{settings.frontend_origin}/support/chat?conversation={row.id}"}, key)
+    enqueue_email(db, template, user.email, {"reference":row.id,"action_url":f"{settings.frontend_origin}/account/support?conversation={row.id}"}, key)
 
 
 class OpenInput(BaseModel):
@@ -211,7 +364,7 @@ def send_message(cid: str, payload: MessageInput, user=Depends(actor), db: Sessi
         email_event(db,row,"support_reply",f"support:reply:{message.id}")
     recipient = row.assigned_to if user.role=="CUSTOMER" else row.customer_id
     if recipient and not payload.internal:
-        notify(db,user_id=recipient,audience="SUPPORT",kind="SUPPORT_REPLY",title="New support reply",body="Open your secure conversation to read the reply.",data={"url":"/support/chat" if user.role!="CUSTOMER" else "/support/dashboard"},dedupe_key=f"support:notification:{message.id}")
+        notify(db,user_id=recipient,audience="SUPPORT",kind="SUPPORT_REPLY",title="New support reply",body="Open your secure conversation to read the reply.",data={"url":f"/account/support?conversation={cid}" if user.role!="CUSTOMER" else f"/support/dashboard?conversation={cid}"},dedupe_key=f"support:notification:{message.id}")
     db.commit()
     return {"id":message.id}
 

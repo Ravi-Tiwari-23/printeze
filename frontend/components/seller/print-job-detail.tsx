@@ -6,7 +6,8 @@ import type { PrintJobSummary } from "./print-job-list";
 type Asset = { id: string; view: string; kind: string; width_px?: number | null; height_px?: number | null; dpi?: number | null; download_url: string };
 type JobEvent = { id: string; from_status?: string | null; to_status: string; actor_type: string; note: string; created_at?: string };
 export type PrintJobDetailData = PrintJobSummary & { next_statuses: string[]; product: Record<string, unknown>; pricing: Record<string, unknown>; design: Record<string, unknown>; assets: Asset[]; events: JobEvent[] };
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const apiUrl = API_BASE_URL;
 
 export function PrintJobDetailLoader({ jobId }: { jobId: string }) {
   const [job, setJob] = useState<PrintJobDetailData>();

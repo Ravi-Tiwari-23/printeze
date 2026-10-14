@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export type CustomerOrder = { id: string; status: string; payment_status: string; total: string; created_at?: string; items: { id: string; product_name: string; quantity: number; saved_design_id?: string | null }[]; fulfilment: { id: string; status: string; product_name: string; quantity: number }[]; delivery?: Record<string, string>; timeline?: { id: string; status: string; created_at?: string }[] };
-const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+import { API_BASE_URL } from "@/lib/api-config";
+const apiUrl = API_BASE_URL;
 
 export function CustomerOrders({ initialOrders }: { initialOrders?: CustomerOrder[] }) {
   const [orders, setOrders] = useState(initialOrders ?? []);

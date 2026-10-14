@@ -41,6 +41,8 @@ from app.models.marketplace import (
 from app.models.notifications import EmailDelivery, OneTimeToken
 from app.models.staff import RefundAuthorization, StaffInvitation, StaffProfile, StaffSession
 from app.models.support import (
+    GuestSupportMessage,
+    GuestSupportTicket,
     SupportAgent,
     SupportAttachment,
     SupportConversation,
@@ -66,6 +68,8 @@ __all__ = [
     "DesignRequestAttachment",
     "DesignVersion",
     "EmailDelivery",
+    "GuestSupportMessage",
+    "GuestSupportTicket",
     "Notification",
     "OneTimeToken",
     "Order",
