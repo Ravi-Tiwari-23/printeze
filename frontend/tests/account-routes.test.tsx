@@ -19,7 +19,7 @@ describe("account and seller route entry points", () => {
     assert.doesNotMatch(html, /href="\/seller\/login"/);
     const footer = renderToStaticMarkup(<SiteFooter />);
     assert.match(footer, /href="\/seller\/login"/);
-    assert.match(footer, /Seller login/);
+    assert.match(footer, /Seller Login/);
   });
 
   it("renders usable route content instead of placeholder actions", () => {
