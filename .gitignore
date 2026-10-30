@@ -19,3 +19,10 @@ backend/data/*
 !backend/data/.gitkeep
 backend/local_uploads/*
 !backend/local_uploads/.gitkeep
+
+# Generated caches and local credentials
+*.tsbuildinfo
+.pytest_cache/
+.ruff_cache/
+*.pem
+*.key
