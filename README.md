@@ -81,7 +81,7 @@ printeze-shop/
 
 ### Prerequisites
 
-- Git and access to this private repository.
+- Git.
 - **Python 3.12**.
 - **Node.js 22.13 or newer** and npm; CI uses Node.js 24.
 - Windows PowerShell for the automated launcher.
@@ -89,8 +89,8 @@ printeze-shop/
 ### Windows: one-command startup
 
 ```powershell
-git clone https://github.com/Ravi-Tiwari-23/printeze-shop.git
-Set-Location printeze-shop
+git clone https://github.com/Ravi-Tiwari-23/printeze.git
+Set-Location printeze
 .\start-dev.ps1
 ```
 
@@ -263,4 +263,4 @@ Passing local tests or readiness checks does not verify live payment settlement,
 
 ## Repository access and licensing
 
-This is a private project. No project-wide open-source licence is included. Bundled fonts retain their licence notices in `frontend/public/fonts/`.
+The source is publicly available. No project-wide open-source licence is included. Bundled fonts retain their licence notices in `frontend/public/fonts/`.
