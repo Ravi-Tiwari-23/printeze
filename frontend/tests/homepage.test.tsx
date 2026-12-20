@@ -38,5 +38,9 @@ describe("reference homepage", () => {
     const html = renderToStaticMarkup(<HomePage products={[]} categories={[]} collections={[]} solutions={[]}/>);
     assert.match(html, /Products are being prepared/);
     assert.match(html, /Categories are being prepared/);
+    assert.match(html, /aria-label="Explore printing ideas"/);
+    assert.match(html, /href="\/personalised-mugs"/);
+    assert.match(html, /The product catalogue is taking a little longer/);
+    assert.doesNotMatch(html, /class="product-card|class="price"/);
   });
 });

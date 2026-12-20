@@ -29,6 +29,7 @@ describe("Phase 3 discovery", () => {
     assert.match(html, /aria-label="Previous highlight"/);
     assert.match(html, /aria-label="Next highlight"/);
     assert.match(html, /Show highlight 4/);
+    assert.match(html, /aria-label="Pause highlights"/);
   });
 
   it("keeps seller access in business footer and exposes non-indexed legal placeholders", () => {

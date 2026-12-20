@@ -18,7 +18,7 @@ const shortcuts = [
 
 export function CategoryShortcuts({ categories }: { categories: Category[]; products: Product[] }) {
   const active = categories.filter(category => category.active !== false);
-  if (!active.length) return <div className="empty-state">Categories are being prepared. Please check back soon.</div>;
+  if (!active.length) return <div className="category-discovery"><nav className="category-shortcuts" aria-label="Explore printing ideas">{shortcuts.filter(item => !item.href.startsWith("/category/")).map(({ label, icon: Icon, href }) => <Link prefetch={false} href={href} key={href}><span className="category-shortcut-image"><Icon aria-hidden="true"/></span><strong>{label}</strong></Link>)}</nav><p>Categories are being prepared. Explore our printing ideas while the catalogue is unavailable.</p></div>;
 
   const selected = shortcuts.flatMap(shortcut => {
     const category = shortcut.slugs.map(slug => active.find(item => item.slug === slug)).find(Boolean);
